@@ -10,17 +10,17 @@ export default function StageToggle({ stage, onChange }: StageToggleProps) {
     <div
       role="tablist"
       aria-label="Order phase"
-      className="inline-flex rounded-lg border border-gray-200 bg-gray-100 p-1"
+      className="inline-flex rounded-lg border border-border bg-surface-2 p-1"
     >
       <button
         type="button"
         role="tab"
         aria-selected={stage === 1}
         onClick={() => onChange(1)}
-        className={`px-4 py-1.5 rounded-md text-sm font-medium transition-colors ${
+        className={`px-4 py-2 rounded-md text-sm font-semibold transition-all duration-150 min-h-[38px] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
           stage === 1
-            ? "bg-white text-gray-900 shadow-sm"
-            : "text-gray-600 hover:text-gray-900"
+            ? "bg-surface text-foreground border border-border shadow-sm"
+            : "border border-transparent text-muted hover:text-foreground"
         }`}
       >
         Phase 1
@@ -30,10 +30,10 @@ export default function StageToggle({ stage, onChange }: StageToggleProps) {
         role="tab"
         aria-selected={stage === 2}
         onClick={() => onChange(2)}
-        className={`px-4 py-1.5 rounded-md text-sm font-medium transition-colors ${
+        className={`px-4 py-2 rounded-md text-sm font-semibold transition-all duration-150 min-h-[38px] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
           stage === 2
-            ? "bg-white text-gray-900 shadow-sm"
-            : "text-gray-600 hover:text-gray-900"
+            ? "bg-surface text-foreground border border-border shadow-sm"
+            : "border border-transparent text-muted hover:text-foreground"
         }`}
       >
         Phase 2

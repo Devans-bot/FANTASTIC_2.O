@@ -15,13 +15,13 @@ export default function AsinOrderCard({ order }: AsinOrderCardProps) {
     Boolean(order.products?.brands?.is_hidden);
 
   return (
-    <article className="bg-white rounded-lg border border-gray-200 shadow-sm p-5 space-y-3">
+    <article className="bg-surface rounded-lg border border-border shadow-sm p-5 space-y-3">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-xs font-medium uppercase tracking-wide text-gray-500">
+          <p className="text-xs font-medium uppercase tracking-wide text-muted">
             ASIN
           </p>
-          <h2 className="text-lg font-bold font-mono text-gray-900 truncate">
+          <h2 className="text-lg font-semibold font-mono text-foreground truncate">
             {order.asin}
           </h2>
         </div>
@@ -34,18 +34,18 @@ export default function AsinOrderCard({ order }: AsinOrderCardProps) {
         </div>
       </div>
 
-      <dl className="grid grid-cols-1 gap-1.5 text-sm border-t border-gray-100 pt-3">
+      <dl className="grid grid-cols-1 gap-1.5 text-sm border-t border-border pt-3">
         <div className="flex items-center justify-between gap-2">
-          <dt className="text-gray-500">Brand</dt>
-          <dd className="font-medium text-gray-900 truncate">{brandName}</dd>
+          <dt className="text-muted">Brand</dt>
+          <dd className="font-medium text-foreground truncate">{brandName}</dd>
         </div>
         <div className="flex items-center justify-between gap-2">
-          <dt className="text-gray-500">Product</dt>
-          <dd className="font-medium text-gray-900 truncate">{productName}</dd>
+          <dt className="text-muted">Product</dt>
+          <dd className="font-medium text-foreground truncate">{productName}</dd>
         </div>
         <div className="flex items-center justify-between gap-2">
-          <dt className="text-gray-500">Submissions</dt>
-          <dd className="font-semibold text-gray-900">
+          <dt className="text-muted">Submissions</dt>
+          <dd className="font-semibold font-mono tabular-nums text-foreground">
             {order.submission_count}/{order.submission_limit}
           </dd>
         </div>

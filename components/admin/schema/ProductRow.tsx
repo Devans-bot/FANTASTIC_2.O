@@ -40,7 +40,7 @@ export default function ProductRow({
   const itemsLabel = `${asinCount} ${asinCount === 1 ? "ASIN" : "ASINs"}`;
 
   const statusBadge = product.is_hidden ? (
-    <StatusBadge label="Hidden" variant="warning" />
+    <StatusBadge label="Hidden" variant="neutral" />
   ) : brandHidden ? (
     <StatusBadge label="Hidden by parent" variant="outline" />
   ) : (
@@ -51,11 +51,11 @@ export default function ProductRow({
     <>
       {/* Desktop Table Row */}
       <tr
-        className={`hidden sm:table-row bg-gray-50/70 hover:bg-gray-100/70 transition-colors ${
+        className={`hidden sm:table-row bg-surface-2/70 hover:bg-surface-2 transition-colors ${
           effectivelyHidden ? "opacity-60" : ""
         }`}
       >
-        <td className="py-2.5 pl-9 pr-3 text-sm">
+        <td className="py-2.5 pl-9 pr-3 text-sm border-l-2 border-border">
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -66,7 +66,7 @@ export default function ProductRow({
                   : `Expand ${product.name}`
               }
               aria-expanded={isExpanded}
-              className="p-0.5 rounded text-gray-500 hover:text-gray-800 hover:bg-gray-200/70"
+              className="p-0.5 rounded-sm text-muted hover:text-foreground hover:bg-border/70"
             >
               {isExpanded ? (
                 <ChevronDown className="w-4 h-4" />
@@ -87,7 +87,7 @@ export default function ProductRow({
               <button
                 type="button"
                 onClick={onToggleExpand}
-                className="font-medium text-gray-900 text-left hover:text-indigo-700"
+                className="font-medium text-foreground text-left hover:text-accent"
               >
                 {product.name}
               </button>
@@ -95,8 +95,8 @@ export default function ProductRow({
           </div>
         </td>
 
-        <td className="py-2.5 px-3 text-xs text-gray-600">{itemsLabel}</td>
-        <td className="py-2.5 px-3 text-xs text-gray-400">—</td>
+        <td className="py-2.5 px-3 text-xs text-muted">{itemsLabel}</td>
+        <td className="py-2.5 px-3 text-xs text-faint">—</td>
         <td className="py-2.5 px-3">{statusBadge}</td>
         <td className="py-2.5 pl-3 pr-4 text-right">
           <RowActions
@@ -113,7 +113,7 @@ export default function ProductRow({
 
       {/* Mobile Stacked Card */}
       <div
-        className={`sm:hidden ml-4 border-l-2 border-indigo-200 bg-gray-50 rounded-r-md border border-gray-200 p-3 space-y-2 ${
+        className={`sm:hidden ml-4 border-l-2 border-accent/50 bg-surface-2 rounded-r-md border border-border p-3 space-y-2 ${
           effectivelyHidden ? "opacity-60" : ""
         }`}
       >
@@ -127,7 +127,7 @@ export default function ProductRow({
                   ? `Collapse ${product.name}`
                   : `Expand ${product.name}`
               }
-              className="p-0.5 rounded text-gray-500"
+              className="p-0.5 rounded-sm text-muted"
             >
               {isExpanded ? (
                 <ChevronDown className="w-4 h-4" />
@@ -148,7 +148,7 @@ export default function ProductRow({
               <button
                 type="button"
                 onClick={onToggleExpand}
-                className="font-medium text-sm text-gray-900 truncate text-left"
+                className="font-medium text-sm text-foreground truncate text-left"
               >
                 {product.name}
               </button>
@@ -166,7 +166,7 @@ export default function ProductRow({
           />
         </div>
 
-        <div className="flex items-center justify-between text-xs text-gray-600">
+        <div className="flex items-center justify-between text-xs text-muted">
           <span>{itemsLabel}</span>
           {statusBadge}
         </div>

@@ -3,6 +3,7 @@
 import InlineEdit from "@/components/admin/schema/InlineEdit";
 import RowActions from "@/components/admin/schema/RowActions";
 import StatusBadge from "@/components/common/StatusBadge";
+import { AsinPill, ProgressBar } from "@/components/ui/data-table";
 import type { AsinOrder } from "@/types/db";
 
 interface AsinRowProps {
@@ -39,7 +40,7 @@ export default function AsinRow({
       : 0;
 
   const visibilityBadge = asin.is_hidden ? (
-    <StatusBadge label="Hidden" variant="warning" />
+    <StatusBadge label="Hidden" variant="neutral" />
   ) : parentHidden ? (
     <StatusBadge label="Hidden by parent" variant="outline" />
   ) : (
@@ -47,30 +48,18 @@ export default function AsinRow({
   );
 
   const slotsNode = (
-    <div className="flex items-center gap-2">
-      <span className="text-xs font-semibold text-gray-800 w-10">
-        {asin.submission_count}/{asin.submission_limit}
-      </span>
-      <div className="w-20 h-1.5 rounded-full bg-gray-200 overflow-hidden">
-        <div
-          className={`h-full rounded-full ${
-            isFull ? "bg-red-500" : "bg-indigo-600"
-          }`}
-          style={{ width: `${pct}%` }}
-        />
-      </div>
-    </div>
+    <ProgressBar used={asin.submission_count} limit={asin.submission_limit} />
   );
 
   return (
     <>
       {/* Desktop Table Row */}
       <tr
-        className={`hidden sm:table-row bg-white hover:bg-gray-50 transition-colors ${
+        className={`hidden sm:table-row bg-surface hover:bg-surface-2/60 transition-colors ${
           effectivelyHidden ? "opacity-60" : ""
         }`}
       >
-        <td className="py-2.5 pl-16 pr-3 text-sm">
+        <td className="py-2.5 pl-16 pr-3 text-sm border-l-2 border-border">
           {isRenaming ? (
             <InlineEdit
               initialValue={asin.asin}
@@ -81,13 +70,11 @@ export default function AsinRow({
               ariaLabel={`Rename ASIN ${asin.asin}`}
             />
           ) : (
-            <span className="font-mono font-medium text-gray-900">
-              {asin.asin}
-            </span>
+            <AsinPill asin={asin.asin} />
           )}
         </td>
 
-        <td className="py-2.5 px-3 text-xs text-gray-400">—</td>
+        <td className="py-2.5 px-3 text-xs text-faint">—</td>
 
         <td className="py-2.5 px-3">{slotsNode}</td>
 
@@ -113,7 +100,7 @@ export default function AsinRow({
 
       {/* Mobile Stacked Card */}
       <div
-        className={`sm:hidden ml-8 border-l-2 border-gray-300 bg-white rounded-r-md border border-gray-200 p-3 space-y-2 ${
+        className={`sm:hidden ml-8 border-l-2 border-border-strong bg-surface rounded-r-md border border-border p-3 space-y-2 ${
           effectivelyHidden ? "opacity-60" : ""
         }`}
       >
@@ -129,9 +116,7 @@ export default function AsinRow({
                 ariaLabel={`Rename ASIN ${asin.asin}`}
               />
             ) : (
-              <p className="font-mono text-sm font-semibold text-gray-900">
-                {asin.asin}
-              </p>
+              <AsinPill asin={asin.asin} />
             )}
           </div>
           <RowActions

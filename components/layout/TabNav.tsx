@@ -19,10 +19,10 @@ export default function TabNav({ tabs }: TabNavProps) {
   return (
     <nav
       aria-label="Admin navigation"
-      className="bg-white border-b border-gray-200"
+      className="bg-surface border-b border-border"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex space-x-6 overflow-x-auto no-scrollbar">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-2">
           {tabs.map((tab) => {
             const isActive = tab.matchPrefix
               ? pathname.startsWith(tab.matchPrefix)
@@ -33,10 +33,10 @@ export default function TabNav({ tabs }: TabNavProps) {
                 key={tab.href}
                 href={tab.href}
                 aria-current={isActive ? "page" : undefined}
-                className={`whitespace-nowrap py-3.5 px-1 border-b-2 text-sm font-medium transition-colors ${
+                className={`whitespace-nowrap px-4 py-2.5 rounded-t-md border-b-2 text-[15px] font-semibold transition-all duration-150 ${
                   isActive
-                    ? "border-indigo-600 text-indigo-600"
-                    : "border-transparent text-gray-500 hover:text-gray-800 hover:border-gray-300"
+                    ? "bg-surface-2 border-accent text-accent"
+                    : "border-transparent text-muted hover:text-foreground hover:bg-surface-2/60"
                 }`}
               >
                 {tab.label}

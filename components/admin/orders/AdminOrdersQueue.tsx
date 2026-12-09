@@ -1,10 +1,15 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { CheckCircle2, Download, Eye, Search, X } from "lucide-react";
+import { Download, Eye, Search } from "lucide-react";
 import OrderReviewModal from "@/components/admin/orders/OrderReviewModal";
 import EmptyState from "@/components/common/EmptyState";
 import StatusBadge from "@/components/common/StatusBadge";
+import { Button } from "@/components/ui/button";
+import { AsinPill } from "@/components/ui/data-table";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { Toast } from "@/components/ui/toast";
 import { downloadCsv } from "@/lib/csv";
 import { formatDate, formatINR } from "@/lib/format";
 import type { AdminOrderItem, OrderStatus } from "@/types/db";
@@ -23,7 +28,7 @@ function getStatusBadge(status: OrderStatus) {
     return <StatusBadge label="Completed" variant="success" />;
   }
   if (status === "approved") {
-    return <StatusBadge label="Approved Phase 1" variant="default" />;
+    return <StatusBadge label="Approved Phase 1" variant="info" />;
   }
   return <StatusBadge label="Pending" variant="warning" />;
 }
@@ -165,55 +170,40 @@ export default function AdminOrdersQueue({
 
   return (
     <div className="space-y-4">
-      {toast && (
-        <div
-          role="status"
-          className="fixed bottom-4 right-4 z-40 flex items-center gap-2 rounded-lg bg-gray-900 text-white px-4 py-2.5 text-sm shadow-lg"
-        >
-          <CheckCircle2 className="w-4 h-4 text-green-400" />
-          <span>{toast}</span>
-          <button
-            type="button"
-            onClick={() => setToast(null)}
-            aria-label="Dismiss toast"
-            className="text-gray-400 hover:text-white ml-1"
-          >
-            <X className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      )}
+      <Toast
+        message={toast}
+        tone="success"
+        onDismiss={() => setToast(null)}
+      />
 
       {/* Search & Brand / Product / Status Filters */}
-      <div className="bg-white rounded-lg border border-gray-200 shadow-sm p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="bg-surface rounded-lg border border-border p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
         <div className={showStatusFilter ? "" : "lg:col-span-2"}>
           <label
             htmlFor="queue-search-asin"
-            className="block text-xs font-medium uppercase tracking-wide text-gray-500 mb-1"
+            className="block text-[12px] font-semibold uppercase tracking-[0.04em] text-muted mb-1.5"
           >
             Search ASIN
           </label>
-          <div className="relative">
-            <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              id="queue-search-asin"
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by ASIN..."
-              aria-label="Search by ASIN"
-              className="w-full rounded-md border border-gray-300 pl-9 pr-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-            />
-          </div>
+          <Input
+            id="queue-search-asin"
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search by ASIN..."
+            aria-label="Search by ASIN"
+            leftIcon={<Search className="w-4 h-4" />}
+          />
         </div>
 
         <div>
           <label
             htmlFor="queue-filter-brand"
-            className="block text-xs font-medium uppercase tracking-wide text-gray-500 mb-1"
+            className="block text-[12px] font-semibold uppercase tracking-[0.04em] text-muted mb-1.5"
           >
             Brand
           </label>
-          <select
+          <Select
             id="queue-filter-brand"
             value={brandFilter}
             onChange={(e) => {
@@ -221,7 +211,6 @@ export default function AdminOrdersQueue({
               setProductFilter("");
             }}
             aria-label="Filter by brand"
-            className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
           >
             <option value="">All Brands</option>
             {brandNames.map((name) => (
@@ -229,22 +218,21 @@ export default function AdminOrdersQueue({
                 {name}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
 
         <div>
           <label
             htmlFor="queue-filter-product"
-            className="block text-xs font-medium uppercase tracking-wide text-gray-500 mb-1"
+            className="block text-[12px] font-semibold uppercase tracking-[0.04em] text-muted mb-1.5"
           >
             Product
           </label>
-          <select
+          <Select
             id="queue-filter-product"
             value={productFilter}
             onChange={(e) => setProductFilter(e.target.value)}
             aria-label="Filter by product"
-            className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
           >
             <option value="">All Products</option>
             {productNames.map((name) => (
@@ -252,169 +240,175 @@ export default function AdminOrdersQueue({
                 {name}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
 
         {showStatusFilter && (
           <div>
             <label
               htmlFor="queue-filter-status"
-              className="block text-xs font-medium uppercase tracking-wide text-gray-500 mb-1"
+              className="block text-[12px] font-semibold uppercase tracking-[0.04em] text-muted mb-1.5"
             >
               Status
             </label>
-            <select
+            <Select
               id="queue-filter-status"
               value={statusFilter}
               onChange={(e) =>
                 setStatusFilter(e.target.value as "" | OrderStatus)
               }
               aria-label="Filter by order status"
-              className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
             >
               <option value="">All Statuses</option>
               <option value="pending">Pending</option>
               <option value="approved">Approved Phase 1</option>
               <option value="completed">Completed</option>
-            </select>
+            </Select>
           </div>
         )}
       </div>
 
       <div className="flex justify-end">
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="sm"
           disabled={filteredOrders.length === 0}
           onClick={handleExportCsv}
-          className="inline-flex items-center gap-1.5 rounded-md border border-gray-300 bg-white px-3.5 py-2 text-xs sm:text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 disabled:opacity-40"
+          className="border border-border"
         >
           <Download className="w-4 h-4" />
           Export CSV ({filteredOrders.length})
-        </button>
+        </Button>
       </div>
 
       {filteredOrders.length === 0 ? (
         <EmptyState title={emptyTitle} description={emptyDescription} />
       ) : (
-        <div className="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
-          {/* Mobile List */}
-          <div className="md:hidden divide-y divide-gray-200">
+        <div className="bg-surface rounded-lg border border-border overflow-hidden">
+          {/* Mobile Stacked Cards */}
+          <div className="md:hidden divide-y divide-border">
             {filteredOrders.map((order) => (
               <div key={order.id} className="p-4 space-y-3">
                 <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <p className="font-mono font-bold text-sm text-gray-900">
-                      {order.asin}
-                    </p>
-                    <p className="text-xs text-gray-600">
-                      {order.brand_name} · {order.product_wanted_name}
+                  <div className="space-y-1 min-w-0">
+                    <AsinPill asin={order.asin} />
+                    <p className="text-xs text-muted truncate">
+                      <span className="font-bold text-foreground">
+                        {order.brand_name}
+                      </span>{" "}
+                      · {order.product_wanted_name}
                     </p>
                   </div>
                   {getStatusBadge(order.status)}
                 </div>
 
-                <div className="text-xs text-gray-600 space-y-1">
-                  <p>
-                    <span className="text-gray-500">Profile:</span>{" "}
-                    <span className="font-medium text-gray-900">
+                <dl className="grid grid-cols-2 gap-2 text-xs">
+                  <div>
+                    <dt className="text-faint">Profile</dt>
+                    <dd className="font-medium text-foreground truncate">
                       {order.profile_name}
-                    </span>
-                  </p>
-                  <p>
-                    <span className="text-gray-500">Buyer:</span>{" "}
-                    {order.buyer_email || order.buyer_name || "—"}
-                  </p>
-                  <p>
-                    <span className="text-gray-500">Amount:</span>{" "}
-                    <span className="font-semibold text-gray-900">
+                    </dd>
+                  </div>
+                  <div className="text-right">
+                    <dt className="text-faint">Amount</dt>
+                    <dd className="font-semibold font-mono tabular-nums text-foreground">
                       {formatINR(order.order_amount)}
-                    </span>
-                  </p>
-                </div>
+                    </dd>
+                  </div>
+                  <div className="col-span-2">
+                    <dt className="text-faint">Buyer</dt>
+                    <dd className="text-muted truncate">
+                      {order.buyer_email || order.buyer_name || "—"}
+                    </dd>
+                  </div>
+                </dl>
 
-                <div className="flex items-center justify-between pt-2 border-t border-gray-100">
-                  <span className="text-xs text-gray-500">
+                <div className="flex items-center justify-between pt-2 border-t border-border">
+                  <span className="text-xs text-muted">
                     {formatDate(order.submitted_at)}
                   </span>
-                  <button
-                    type="button"
+                  <Button
+                    variant="secondary"
+                    size="sm"
                     onClick={() => setSelectedOrder(order)}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:text-indigo-800"
                   >
                     <Eye className="w-3.5 h-3.5" /> Review
-                  </button>
+                  </Button>
                 </div>
               </div>
             ))}
           </div>
 
           {/* Desktop List Table */}
-          <div className="hidden md:block overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
+          <div className="hidden md:block overflow-x-auto max-h-[70vh] overflow-y-auto">
+            <table className="min-w-full divide-y divide-border">
+              <thead className="bg-surface-2 sticky top-0 z-10">
                 <tr>
-                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-600">
+                  <th className="px-4 py-3.5 text-left text-[12px] font-bold uppercase tracking-[0.04em] text-muted">
                     ASIN
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-600">
+                  <th className="px-4 py-3 text-left text-[12px] font-bold uppercase tracking-[0.04em] text-muted">
                     Brand / Product
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-600">
+                  <th className="px-4 py-3 text-left text-[12px] font-bold uppercase tracking-[0.04em] text-muted">
                     Buyer / Profile
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-600">
+                  <th className="px-4 py-3 text-right text-[12px] font-bold uppercase tracking-[0.04em] text-muted">
                     Amount
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-600">
+                  <th className="px-4 py-3 text-left text-[12px] font-bold uppercase tracking-[0.04em] text-muted">
                     Status
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-600">
+                  <th className="px-4 py-3 text-left text-[12px] font-bold uppercase tracking-[0.04em] text-muted">
                     Date Added
                   </th>
-                  <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-gray-600">
+                  <th className="px-4 py-3 text-right text-[12px] font-bold uppercase tracking-[0.04em] text-muted">
                     Actions
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200 bg-white">
+              <tbody className="divide-y divide-border bg-surface">
                 {filteredOrders.map((order) => (
-                  <tr key={order.id} className="hover:bg-gray-50">
-                    <td className="px-4 py-3 whitespace-nowrap font-mono text-sm font-semibold text-gray-900">
-                      {order.asin}
+                  <tr
+                    key={order.id}
+                    className="h-14 hover:bg-surface-2 transition-colors"
+                  >
+                    <td className="px-4 py-3 whitespace-nowrap">
+                      <AsinPill asin={order.asin} />
                     </td>
                     <td className="px-4 py-3 text-sm">
-                      <p className="font-medium text-gray-900">
+                      <p className="font-bold text-foreground">
                         {order.brand_name}
                       </p>
-                      <p className="text-xs text-gray-500">
+                      <p className="text-xs text-muted">
                         {order.product_wanted_name}
                       </p>
                     </td>
                     <td className="px-4 py-3 text-sm">
-                      <p className="font-medium text-gray-900">
+                      <p className="font-medium text-foreground">
                         {order.profile_name}
                       </p>
-                      <p className="text-xs text-gray-500">
+                      <p className="text-xs text-muted">
                         {order.buyer_email || order.buyer_name || "—"}
                       </p>
                     </td>
-                    <td className="px-4 py-3 whitespace-nowrap text-sm font-semibold text-gray-900">
+                    <td className="px-4 py-3 whitespace-nowrap text-right text-sm font-semibold font-mono tabular-nums text-foreground">
                       {formatINR(order.order_amount)}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">
                       {getStatusBadge(order.status)}
                     </td>
-                    <td className="px-4 py-3 whitespace-nowrap text-xs text-gray-500">
+                    <td className="px-4 py-3 whitespace-nowrap text-xs text-muted">
                       {formatDate(order.submitted_at)}
                     </td>
-                    <td className="px-4 py-3 whitespace-nowrap text-right text-sm font-medium">
-                      <button
-                        type="button"
+                    <td className="px-4 py-3 whitespace-nowrap text-right">
+                      <Button
+                        variant="ghost"
+                        size="sm"
                         onClick={() => setSelectedOrder(order)}
-                        className="inline-flex items-center gap-1 text-indigo-600 hover:text-indigo-800"
                       >
                         <Eye className="w-4 h-4" /> Review
-                      </button>
+                      </Button>
                     </td>
                   </tr>
                 ))}

@@ -2,9 +2,13 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertCircle, Loader2, Lock, Send } from "lucide-react";
+import { AlertCircle, Lock, Send } from "lucide-react";
 import LimitReachedDialog from "@/components/buyer/LimitReachedDialog";
 import ScreenshotUpload from "@/components/buyer/ScreenshotUpload";
+import { Button } from "@/components/ui/button";
+import { FormField } from "@/components/ui/form-field";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import {
   getOpenAsinsByBrand,
   getProductsByBrand,
@@ -292,16 +296,16 @@ export default function OrderForm({
           aria-label="Order steps"
           className="grid grid-cols-1 sm:grid-cols-2 gap-3"
         >
-          <div className="rounded-lg border-2 border-indigo-600 bg-indigo-50 px-4 py-3 flex items-center gap-3">
-            <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-indigo-600 text-white text-xs font-bold flex-shrink-0">
+          <div className="rounded-lg border-2 border-accent bg-accent-soft px-4 py-3 flex items-center gap-3">
+            <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-accent text-accent-fg text-xs font-semibold font-mono flex-shrink-0">
               01
             </span>
-            <span className="text-sm font-semibold text-indigo-950">
+            <span className="text-sm font-semibold text-foreground">
               01 Order Details
             </span>
           </div>
-          <div className="rounded-lg border border-gray-200 bg-gray-100 px-4 py-3 flex items-center gap-3 text-gray-500">
-            <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-gray-300 text-gray-700 text-xs font-bold flex-shrink-0">
+          <div className="rounded-lg border border-border bg-surface-2 px-4 py-3 flex items-center gap-3 text-muted">
+            <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-border text-muted text-xs font-semibold font-mono flex-shrink-0">
               02
             </span>
             <span className="text-sm font-medium inline-flex items-center gap-1.5">
@@ -313,12 +317,12 @@ export default function OrderForm({
 
         <form
           onSubmit={handleSubmit}
-          className="bg-white rounded-lg border border-gray-200 shadow-sm p-5 sm:p-6 space-y-8"
+          className="bg-surface rounded-lg border border-border p-5 sm:p-6 space-y-6 pb-24 sm:pb-6"
         >
           {submitError && (
             <div
               role="alert"
-              className="flex items-start gap-2 rounded-md bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700"
+              className="flex items-start gap-2 rounded-md bg-danger-soft border border-danger/30 px-4 py-3 text-sm text-danger"
             >
               <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
               <span>{submitError}</span>
@@ -327,49 +331,42 @@ export default function OrderForm({
 
           {/* Section 1: Profile Information */}
           <section className="space-y-4">
-            <h2 className="text-base font-semibold text-gray-900 border-b border-gray-200 pb-2">
+            <h2 className="text-[16px] font-semibold text-foreground border-b border-border pb-2">
               Profile Information
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label
-                  htmlFor="profile-name"
-                  className="block text-sm font-medium text-gray-700"
-                >
-                  Profile Name <span className="text-red-500">*</span>
-                </label>
-                <input
+              <FormField
+                id="profile-name"
+                label="Profile Name"
+                required
+                error={touched.profileName ? fieldErrors.profileName : null}
+              >
+                <Input
                   id="profile-name"
                   type="text"
                   required
+                  error={Boolean(touched.profileName && fieldErrors.profileName)}
                   value={profileName}
                   onBlur={() => markTouched("profileName")}
                   onChange={(e) => setProfileName(e.target.value)}
                   placeholder="Enter reviewer profile name"
-                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                 />
-                {touched.profileName && fieldErrors.profileName && (
-                  <p className="mt-1 text-xs text-red-600">
-                    {fieldErrors.profileName}
-                  </p>
-                )}
-              </div>
+              </FormField>
 
-              <div>
-                <label
-                  htmlFor="brand-select"
-                  className="block text-sm font-medium text-gray-700"
-                >
-                  Brand <span className="text-red-500">*</span>
-                </label>
-                <select
+              <FormField
+                id="brand-select"
+                label="Brand"
+                required
+                error={touched.brandId ? fieldErrors.brandId : null}
+              >
+                <Select
                   id="brand-select"
                   required
+                  error={Boolean(touched.brandId && fieldErrors.brandId)}
                   value={brandId}
                   onBlur={() => markTouched("brandId")}
                   onChange={(e) => handleBrandChange(e.target.value)}
-                  className="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                 >
                   <option value="">Select Brand...</option>
                   {brands.map((brand) => (
@@ -377,38 +374,36 @@ export default function OrderForm({
                       {brand.name}
                     </option>
                   ))}
-                </select>
-                {touched.brandId && fieldErrors.brandId && (
-                  <p className="mt-1 text-xs text-red-600">
-                    {fieldErrors.brandId}
-                  </p>
-                )}
-              </div>
+                </Select>
+              </FormField>
             </div>
           </section>
 
           {/* Section 2: Product Details */}
           <section className="space-y-4">
-            <h2 className="text-base font-semibold text-gray-900 border-b border-gray-200 pb-2">
+            <h2 className="text-[16px] font-semibold text-foreground border-b border-border pb-2">
               Product Details
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label
-                  htmlFor="product-ordered"
-                  className="block text-sm font-medium text-gray-700"
-                >
-                  Product Ordered <span className="text-red-500">*</span>
-                </label>
-                <select
+              <FormField
+                id="product-ordered"
+                label="Product Ordered"
+                required
+                error={
+                  touched.productOrderedId ? fieldErrors.productOrderedId : null
+                }
+              >
+                <Select
                   id="product-ordered"
                   required
                   disabled={!brandId || loadingBrandData}
+                  error={Boolean(
+                    touched.productOrderedId && fieldErrors.productOrderedId
+                  )}
                   value={productOrderedId}
                   onBlur={() => markTouched("productOrderedId")}
                   onChange={(e) => setProductOrderedId(e.target.value)}
-                  className="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 disabled:bg-gray-100 disabled:text-gray-400"
                 >
                   <option value="">
                     {!brandId
@@ -422,29 +417,27 @@ export default function OrderForm({
                       {p.name}
                     </option>
                   ))}
-                </select>
-                {touched.productOrderedId && fieldErrors.productOrderedId && (
-                  <p className="mt-1 text-xs text-red-600">
-                    {fieldErrors.productOrderedId}
-                  </p>
-                )}
-              </div>
+                </Select>
+              </FormField>
 
-              <div>
-                <label
-                  htmlFor="product-wanted"
-                  className="block text-sm font-medium text-gray-700"
-                >
-                  Product Wanted <span className="text-red-500">*</span>
-                </label>
-                <select
+              <FormField
+                id="product-wanted"
+                label="Product Wanted"
+                required
+                error={
+                  touched.productWantedId ? fieldErrors.productWantedId : null
+                }
+              >
+                <Select
                   id="product-wanted"
                   required
                   disabled={!brandId || loadingBrandData}
+                  error={Boolean(
+                    touched.productWantedId && fieldErrors.productWantedId
+                  )}
                   value={productWantedId}
                   onBlur={() => markTouched("productWantedId")}
                   onChange={(e) => handleProductWantedChange(e.target.value)}
-                  className="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 disabled:bg-gray-100 disabled:text-gray-400"
                 >
                   <option value="">
                     {!brandId
@@ -458,29 +451,24 @@ export default function OrderForm({
                       {p.name}
                     </option>
                   ))}
-                </select>
-                {touched.productWantedId && fieldErrors.productWantedId && (
-                  <p className="mt-1 text-xs text-red-600">
-                    {fieldErrors.productWantedId}
-                  </p>
-                )}
-              </div>
+                </Select>
+              </FormField>
 
-              <div>
-                <label
-                  htmlFor="asin-select"
-                  className="block text-sm font-medium text-gray-700"
-                >
-                  ASIN <span className="text-red-500">*</span>
-                </label>
-                <select
+              <FormField
+                id="asin-select"
+                label="ASIN"
+                required
+                error={touched.asinOrderId ? fieldErrors.asinOrderId : null}
+              >
+                <Select
                   id="asin-select"
                   required
                   disabled={!brandId || loadingBrandData}
+                  error={Boolean(touched.asinOrderId && fieldErrors.asinOrderId)}
                   value={asinOrderId}
                   onBlur={() => markTouched("asinOrderId")}
                   onChange={(e) => handleAsinChange(e.target.value)}
-                  className="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-mono shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 disabled:bg-gray-100 disabled:text-gray-400"
+                  className="font-mono"
                 >
                   <option value="">
                     {!brandId
@@ -497,28 +485,22 @@ export default function OrderForm({
                       {a.products?.name ? ` — ${a.products.name}` : ""}
                     </option>
                   ))}
-                </select>
-                {touched.asinOrderId && fieldErrors.asinOrderId && (
-                  <p className="mt-1 text-xs text-red-600">
-                    {fieldErrors.asinOrderId}
-                  </p>
-                )}
-              </div>
+                </Select>
+              </FormField>
 
-              <div>
-                <label
-                  htmlFor="platform-select"
-                  className="block text-sm font-medium text-gray-700"
-                >
-                  Platform <span className="text-red-500">*</span>
-                </label>
-                <select
+              <FormField
+                id="platform-select"
+                label="Platform"
+                required
+                error={touched.platformId ? fieldErrors.platformId : null}
+              >
+                <Select
                   id="platform-select"
                   required
+                  error={Boolean(touched.platformId && fieldErrors.platformId)}
                   value={platformId}
                   onBlur={() => markTouched("platformId")}
                   onChange={(e) => setPlatformId(e.target.value)}
-                  className="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                 >
                   <option value="">Select Platform...</option>
                   {platforms.map((opt) => (
@@ -526,28 +508,22 @@ export default function OrderForm({
                       {opt.label}
                     </option>
                   ))}
-                </select>
-                {touched.platformId && fieldErrors.platformId && (
-                  <p className="mt-1 text-xs text-red-600">
-                    {fieldErrors.platformId}
-                  </p>
-                )}
-              </div>
+                </Select>
+              </FormField>
 
-              <div>
-                <label
-                  htmlFor="deal-type-select"
-                  className="block text-sm font-medium text-gray-700"
-                >
-                  Deal Type <span className="text-red-500">*</span>
-                </label>
-                <select
+              <FormField
+                id="deal-type-select"
+                label="Deal Type"
+                required
+                error={touched.dealTypeId ? fieldErrors.dealTypeId : null}
+              >
+                <Select
                   id="deal-type-select"
                   required
+                  error={Boolean(touched.dealTypeId && fieldErrors.dealTypeId)}
                   value={dealTypeId}
                   onBlur={() => markTouched("dealTypeId")}
                   onChange={(e) => setDealTypeId(e.target.value)}
-                  className="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                 >
                   <option value="">Select Deal Type...</option>
                   {dealTypes.map((opt) => (
@@ -555,63 +531,52 @@ export default function OrderForm({
                       {opt.label}
                     </option>
                   ))}
-                </select>
-                {touched.dealTypeId && fieldErrors.dealTypeId && (
-                  <p className="mt-1 text-xs text-red-600">
-                    {fieldErrors.dealTypeId}
-                  </p>
-                )}
-              </div>
+                </Select>
+              </FormField>
 
-              <div>
-                <label
-                  htmlFor="order-amount"
-                  className="block text-sm font-medium text-gray-700"
-                >
-                  Order Amount (₹) <span className="text-red-500">*</span>
-                </label>
-                <input
+              <FormField
+                id="order-amount"
+                label="Order Amount (₹)"
+                required
+                error={touched.orderAmount ? fieldErrors.orderAmount : null}
+              >
+                <Input
                   id="order-amount"
                   type="number"
                   min={0}
                   step="0.01"
                   required
+                  error={Boolean(touched.orderAmount && fieldErrors.orderAmount)}
                   value={orderAmount}
                   onBlur={() => markTouched("orderAmount")}
                   onChange={(e) => setOrderAmount(e.target.value)}
                   placeholder="0.00"
-                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="font-mono tabular-nums"
                 />
-                {touched.orderAmount && fieldErrors.orderAmount && (
-                  <p className="mt-1 text-xs text-red-600">
-                    {fieldErrors.orderAmount}
-                  </p>
-                )}
-              </div>
+              </FormField>
             </div>
           </section>
 
           {/* Section 3: Order & Manager */}
           <section className="space-y-4">
-            <h2 className="text-base font-semibold text-gray-900 border-b border-gray-200 pb-2">
+            <h2 className="text-[16px] font-semibold text-foreground border-b border-border pb-2">
               Order &amp; Manager
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label
-                  htmlFor="manager-select"
-                  className="block text-sm font-medium text-gray-700"
-                >
-                  Manager <span className="text-red-500">*</span>
-                </label>
-                <select
+              <FormField
+                id="manager-select"
+                label="Manager"
+                required
+                error={touched.managerId ? fieldErrors.managerId : null}
+              >
+                <Select
                   id="manager-select"
                   required
+                  error={Boolean(touched.managerId && fieldErrors.managerId)}
                   value={managerId}
                   onBlur={() => markTouched("managerId")}
                   onChange={(e) => setManagerId(e.target.value)}
-                  className="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                 >
                   <option value="">Select Manager...</option>
                   {managers.map((opt) => (
@@ -619,62 +584,49 @@ export default function OrderForm({
                       {opt.label}
                     </option>
                   ))}
-                </select>
-                {touched.managerId && fieldErrors.managerId && (
-                  <p className="mt-1 text-xs text-red-600">
-                    {fieldErrors.managerId}
-                  </p>
-                )}
-              </div>
+                </Select>
+              </FormField>
 
-              <div>
-                <label
-                  htmlFor="contact-number"
-                  className="block text-sm font-medium text-gray-700"
-                >
-                  Contact Number <span className="text-red-500">*</span>
-                </label>
-                <input
+              <FormField
+                id="contact-number"
+                label="Contact Number"
+                required
+                error={touched.contactNumber ? fieldErrors.contactNumber : null}
+              >
+                <Input
                   id="contact-number"
                   type="tel"
                   inputMode="numeric"
                   required
+                  error={Boolean(
+                    touched.contactNumber && fieldErrors.contactNumber
+                  )}
                   value={contactNumber}
                   onBlur={() => markTouched("contactNumber")}
                   onChange={(e) => setContactNumber(e.target.value)}
                   placeholder="7 to 15 digits"
-                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="font-mono"
                 />
-                {touched.contactNumber && fieldErrors.contactNumber && (
-                  <p className="mt-1 text-xs text-red-600">
-                    {fieldErrors.contactNumber}
-                  </p>
-                )}
-              </div>
+              </FormField>
 
-              <div className="sm:col-span-2">
-                <label
-                  htmlFor="order-link"
-                  className="block text-sm font-medium text-gray-700"
-                >
-                  Order Link <span className="text-red-500">*</span>
-                </label>
-                <input
+              <FormField
+                id="order-link"
+                label="Order Link"
+                required
+                error={touched.orderLink ? fieldErrors.orderLink : null}
+                className="sm:col-span-2"
+              >
+                <Input
                   id="order-link"
                   type="url"
                   required
+                  error={Boolean(touched.orderLink && fieldErrors.orderLink)}
                   value={orderLink}
                   onBlur={() => markTouched("orderLink")}
                   onChange={(e) => setOrderLink(e.target.value)}
                   placeholder="https://..."
-                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                 />
-                {touched.orderLink && fieldErrors.orderLink && (
-                  <p className="mt-1 text-xs text-red-600">
-                    {fieldErrors.orderLink}
-                  </p>
-                )}
-              </div>
+              </FormField>
 
               <div className="sm:col-span-2">
                 <ScreenshotUpload
@@ -694,32 +646,26 @@ export default function OrderForm({
             </div>
           </section>
 
-          <div className="pt-2 flex flex-col-reverse sm:flex-row sm:justify-end gap-3 border-t border-gray-100">
-            <button
-              type="button"
+          {/* Sticky bottom action bar on mobile */}
+          <div className="fixed sm:static bottom-0 left-0 right-0 z-20 bg-surface/95 sm:bg-transparent backdrop-blur-md sm:backdrop-blur-none border-t border-border p-4 sm:p-0 sm:pt-4 flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
+            <Button
+              variant="secondary"
               disabled={submitting}
               onClick={() => router.push("/dashboard")}
-              className="w-full sm:w-auto px-4 py-2.5 rounded-md border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+              className="w-full sm:w-auto"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              disabled={!isFormValid || submitting}
-              className="w-full sm:w-auto inline-flex items-center justify-center rounded-md bg-indigo-600 px-6 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              variant="primary"
+              loading={submitting}
+              disabled={!isFormValid}
+              className="w-full sm:w-auto"
             >
-              {submitting ? (
-                <>
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  Submitting...
-                </>
-              ) : (
-                <>
-                  <Send className="w-4 h-4 mr-2" />
-                  Submit Order
-                </>
-              )}
-            </button>
+              {!submitting && <Send className="w-4 h-4" />}
+              {submitting ? "Submitting..." : "Submit Order"}
+            </Button>
           </div>
         </form>
       </div>

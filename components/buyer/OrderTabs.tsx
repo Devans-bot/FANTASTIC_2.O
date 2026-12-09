@@ -2,9 +2,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { CheckCircle2, X } from "lucide-react";
 import OrderCard from "@/components/buyer/OrderCard";
 import EmptyState from "@/components/common/EmptyState";
+import { Toast } from "@/components/ui/toast";
 import type { BuyerOrderSummary } from "@/types/db";
 
 const BUYER_TABS = [
@@ -66,34 +66,21 @@ export default function OrderTabs({ orders }: OrderTabsProps) {
 
   return (
     <section aria-label="Order categories" className="space-y-4">
-      {showToast && (
-        <div
-          role="status"
-          className="flex items-center justify-between gap-3 rounded-lg bg-green-50 border border-green-200 px-4 py-3 text-sm text-green-800 shadow-sm"
-        >
-          <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-green-600 flex-shrink-0" />
-            <span>Order submitted for approval</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              setShowToast(false);
-              router.replace("/dashboard");
-            }}
-            aria-label="Dismiss notification"
-            className="text-green-600 hover:text-green-800"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-      )}
+      <Toast
+        message={showToast ? "Order submitted for approval" : null}
+        tone="success"
+        onDismiss={() => {
+          setShowToast(false);
+          router.replace("/dashboard");
+        }}
+      />
 
-      <div className="border-b border-gray-200">
+      {/* Segmented Pills */}
+      <div className="overflow-x-auto no-scrollbar">
         <div
           role="tablist"
           aria-label="Buyer order tabs"
-          className="flex space-x-6 overflow-x-auto"
+          className="inline-flex items-center gap-1 rounded-lg bg-surface-2 p-1.5 border border-border min-w-full sm:min-w-0"
         >
           {BUYER_TABS.map((tab) => {
             const isActive = tab.key === activeTab;
@@ -104,13 +91,16 @@ export default function OrderTabs({ orders }: OrderTabsProps) {
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setActiveTab(tab.key)}
-                className={`whitespace-nowrap py-3 px-1 border-b-2 text-sm font-medium transition-colors ${
+                className={`whitespace-nowrap px-4 py-2 rounded-md text-[15px] font-semibold transition-all duration-150 min-h-[40px] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                   isActive
-                    ? "border-indigo-600 text-indigo-600"
-                    : "border-transparent text-gray-500 hover:text-gray-800 hover:border-gray-300"
+                    ? "bg-surface text-foreground border border-border shadow-sm"
+                    : "border border-transparent text-muted hover:text-foreground hover:bg-surface/50"
                 }`}
               >
-                {tab.label} ({counts[tab.key]})
+                {tab.label}{" "}
+                <span className="font-mono text-xs text-muted ml-1">
+                  ({counts[tab.key]})
+                </span>
               </button>
             );
           })}

@@ -24,7 +24,7 @@ export default async function AdminSchemaPage() {
       <div>
         <Link
           href="/admin/orders"
-          className="inline-flex items-center text-sm font-medium text-indigo-600 hover:text-indigo-800"
+          className="inline-flex items-center text-sm font-medium text-accent hover:text-accent-hover"
         >
           <ArrowLeft className="w-4 h-4 mr-1" /> Back to All Orders
         </Link>
@@ -33,7 +33,7 @@ export default async function AdminSchemaPage() {
       {error ? (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-md bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700"
+          className="flex items-start gap-2 rounded-md bg-danger-soft border border-danger/30 px-4 py-3 text-sm text-danger"
         >
           <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
           <span>Failed to load schema from database: {error}</span>

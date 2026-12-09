@@ -231,12 +231,12 @@ export default function AsinOrderForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-white rounded-lg border border-gray-200 shadow-sm p-5 sm:p-6 space-y-6"
+      className="bg-surface rounded-lg border border-border shadow-sm p-5 sm:p-6 space-y-6"
     >
       {error && (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-md bg-red-50 border border-red-200 px-3.5 py-2.5 text-sm text-red-700"
+          className="flex items-start gap-2 rounded-md bg-danger-soft border border-danger/30 px-3.5 py-2.5 text-sm text-danger"
         >
           <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
           <span>{error}</span>
@@ -284,9 +284,9 @@ export default function AsinOrderForm({
       <div className="space-y-1.5">
         <label
           htmlFor="asin-input"
-          className="block text-sm font-medium text-gray-700"
+          className="block text-[13px] font-medium text-foreground"
         >
-          ASIN <span className="text-red-500">*</span>
+          ASIN <span className="text-danger">*</span>
         </label>
         <input
           id="asin-input"
@@ -295,15 +295,15 @@ export default function AsinOrderForm({
           value={asin}
           onChange={(e) => setAsin(e.target.value.toUpperCase().trim())}
           placeholder="e.g. B08N5WRWNW"
-          className={`block w-full rounded-md border px-3 py-2 text-sm font-mono uppercase shadow-sm focus:outline-none focus:ring-1 ${
+          className={`block w-full rounded-sm border bg-surface px-3 py-2 text-sm font-mono uppercase text-foreground placeholder:text-faint shadow-sm focus:outline-none focus:ring-2 ${
             asinStatus === "duplicate"
-              ? "border-red-400 focus:border-red-500 focus:ring-red-500"
-              : "border-gray-300 focus:border-indigo-500 focus:ring-indigo-500"
+              ? "border-danger focus:border-danger focus:ring-danger/25"
+              : "border-border-strong focus:border-accent focus:ring-ring"
           }`}
         />
 
         {asinStatus === "checking" && (
-          <p className="text-xs text-gray-500 inline-flex items-center gap-1">
+          <p className="text-xs text-muted inline-flex items-center gap-1">
             <Loader2 className="w-3 h-3 animate-spin" /> Checking ASIN
             availability...
           </p>
@@ -311,14 +311,14 @@ export default function AsinOrderForm({
         {asinStatus === "duplicate" && (
           <p
             role="alert"
-            className="text-xs text-red-600 inline-flex items-center gap-1 font-medium"
+            className="text-xs text-danger inline-flex items-center gap-1 font-medium"
           >
             <AlertCircle className="w-3.5 h-3.5" /> This ASIN already exists,
             change it
           </p>
         )}
         {asinStatus === "available" && (
-          <p className="text-xs text-green-600 inline-flex items-center gap-1">
+          <p className="text-xs text-success inline-flex items-center gap-1">
             <CheckCircle2 className="w-3.5 h-3.5" /> ASIN is available
           </p>
         )}
@@ -328,9 +328,9 @@ export default function AsinOrderForm({
       <div className="space-y-1.5">
         <label
           htmlFor="submission-limit"
-          className="block text-sm font-medium text-gray-700"
+          className="block text-[13px] font-medium text-foreground"
         >
-          Submission limit <span className="text-red-500">*</span>
+          Submission limit <span className="text-danger">*</span>
         </label>
         <div>
           <SubmissionCounter
@@ -347,14 +347,14 @@ export default function AsinOrderForm({
         <button
           type="button"
           onClick={() => router.push("/admin/orders")}
-          className="w-full sm:w-auto px-4 py-2.5 rounded-md border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50"
+          className="w-full sm:w-auto px-4 py-2.5 rounded-md border border-border-strong bg-surface text-sm font-medium text-foreground hover:bg-surface-2"
         >
           Cancel
         </button>
         <button
           type="submit"
           disabled={!isFormValid || submitting}
-          className="w-full sm:w-auto inline-flex items-center justify-center rounded-md bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full sm:w-auto inline-flex items-center justify-center rounded-md bg-accent px-5 py-2.5 text-sm font-medium text-accent-fg shadow-sm hover:bg-accent-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {submitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
           {submitting ? "Creating..." : "Create ASIN Order"}

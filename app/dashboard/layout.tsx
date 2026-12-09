@@ -28,15 +28,16 @@ export default async function BuyerDashboardLayout({
 
   const userDisplay =
     profile?.full_name?.trim() || profile?.email || user.email || "Buyer";
+  const userEmail = profile?.email || user.email || "";
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
+    <div className="min-h-screen bg-background flex flex-col">
       <AppHeader
-        title="Fantastic_2.O"
         userDisplay={userDisplay}
+        userEmail={userEmail}
         roleLabel="Buyer"
       />
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <main className="flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-6 py-4 sm:py-6">
         {children}
       </main>
     </div>

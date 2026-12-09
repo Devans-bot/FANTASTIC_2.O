@@ -65,14 +65,14 @@ export default function AddItemInline({
           }}
           placeholder={placeholder}
           maxLength={mode === "asin" ? 10 : undefined}
-          className={`flex-1 min-w-[180px] rounded border border-indigo-300 bg-white px-2.5 py-1.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 ${
+          className={`flex-1 min-w-[180px] rounded-sm border border-border-strong bg-surface text-foreground placeholder:text-faint px-2.5 py-1.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-ring ${
             mode === "asin" ? "font-mono uppercase" : ""
           }`}
         />
 
         {mode === "asin" && !hideLimit && (
           <div className="flex items-center gap-1.5">
-            <label className="text-xs font-medium text-gray-600">Limit:</label>
+            <label className="text-xs font-medium text-muted">Limit:</label>
             <input
               type="number"
               min={1}
@@ -81,7 +81,7 @@ export default function AddItemInline({
                 setLimit(Math.max(1, Number.parseInt(e.target.value || "1", 10)))
               }
               aria-label="ASIN submission limit"
-              className="w-20 rounded border border-gray-300 bg-white px-2 py-1.5 text-sm focus:border-indigo-500 focus:outline-none"
+              className="w-20 rounded-sm border border-border-strong bg-surface text-foreground font-mono px-2 py-1.5 text-sm focus:border-accent focus:outline-none"
             />
           </div>
         )}
@@ -91,7 +91,7 @@ export default function AddItemInline({
             type="button"
             onClick={handleSubmit}
             aria-label={`Confirm add ${mode}`}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded bg-indigo-600 text-xs font-medium text-white hover:bg-indigo-700"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-sm bg-accent text-xs font-medium text-accent-fg hover:bg-accent-hover"
           >
             <Check className="w-3.5 h-3.5" /> Add
           </button>
@@ -99,7 +99,7 @@ export default function AddItemInline({
             type="button"
             onClick={onCancel}
             aria-label={`Cancel add ${mode}`}
-            className="inline-flex items-center px-2 py-1.5 rounded border border-gray-300 bg-white text-xs font-medium text-gray-700 hover:bg-gray-50"
+            className="inline-flex items-center px-2 py-1.5 rounded-sm border border-border-strong bg-surface text-xs font-medium text-foreground hover:bg-surface-2"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -107,7 +107,7 @@ export default function AddItemInline({
       </div>
 
       {error && (
-        <p role="alert" className="text-xs text-red-600 font-medium">
+        <p role="alert" className="text-xs text-danger font-medium">
           {error}
         </p>
       )}

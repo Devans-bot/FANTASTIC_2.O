@@ -106,31 +106,31 @@ export default function SchemaTable({
   return (
     <div className="space-y-3 sm:space-y-0">
       {/* Desktop Table */}
-      <div className="hidden sm:block bg-white rounded-lg border border-gray-200 shadow-sm overflow-x-auto max-h-[70vh] overflow-y-auto">
-        <table className="min-w-full divide-y divide-gray-200">
-          <thead className="bg-gray-50 sticky top-0 z-10 shadow-sm">
+      <div className="hidden sm:block bg-surface rounded-lg border border-border shadow-sm overflow-x-auto max-h-[70vh] overflow-y-auto">
+        <table className="min-w-full divide-y divide-border">
+          <thead className="bg-surface-2 sticky top-0 z-10">
             <tr>
-              <th className="py-3 pl-4 pr-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-600">
+              <th className="py-3.5 pl-4 pr-3 text-left text-[12px] font-bold uppercase tracking-[0.04em] text-muted">
                 Name
               </th>
-              <th className="py-3 px-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-600">
+              <th className="py-3.5 px-3 text-left text-[12px] font-bold uppercase tracking-[0.04em] text-muted">
                 Items
               </th>
-              <th className="py-3 px-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-600">
+              <th className="py-3.5 px-3 text-left text-[12px] font-bold uppercase tracking-[0.04em] text-muted">
                 Slots
               </th>
-              <th className="py-3 px-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-600">
+              <th className="py-3.5 px-3 text-left text-[12px] font-bold uppercase tracking-[0.04em] text-muted">
                 Status
               </th>
-              <th className="py-3 pl-3 pr-4 text-right text-xs font-semibold uppercase tracking-wider text-gray-600">
+              <th className="py-3.5 pl-3 pr-4 text-right text-[12px] font-bold uppercase tracking-[0.04em] text-muted">
                 Actions
               </th>
             </tr>
           </thead>
 
-          <tbody className="divide-y divide-gray-200 bg-white">
+          <tbody className="divide-y divide-border bg-surface">
             {addingBrand && (
-              <tr className="bg-indigo-50/60">
+              <tr className="bg-accent-soft/60">
                 <td colSpan={5} className="py-3 px-4">
                   <AddItemInline
                     mode="brand"
@@ -164,7 +164,7 @@ export default function SchemaTable({
                   {brandExpanded && (
                     <>
                       {addingProductForBrandId === brand.id && (
-                        <tr className="bg-indigo-50/40">
+                        <tr className="bg-accent-soft/40">
                           <td colSpan={5} className="py-2.5 pl-12 pr-4">
                             <AddItemInline
                               mode="product"
@@ -182,10 +182,10 @@ export default function SchemaTable({
                       )}
 
                       {brand.products.length === 0 ? (
-                        <tr className="bg-gray-50/40">
+                        <tr className="bg-surface-2/40">
                           <td
                             colSpan={5}
-                            className="py-3 pl-12 pr-4 text-xs text-gray-500 italic"
+                            className="py-3 pl-12 pr-4 text-xs text-muted italic"
                           >
                             No products yet, add one.
                           </td>
@@ -225,7 +225,7 @@ export default function SchemaTable({
                               {productExpanded && (
                                 <>
                                   {addingAsinForProductId === product.id && (
-                                    <tr className="bg-indigo-50/30">
+                                    <tr className="bg-accent-soft/30">
                                       <td
                                         colSpan={5}
                                         className="py-2.5 pl-16 pr-4"
@@ -251,10 +251,10 @@ export default function SchemaTable({
                                   )}
 
                                   {product.asins.length === 0 ? (
-                                    <tr className="bg-white">
+                                    <tr className="bg-surface">
                                       <td
                                         colSpan={5}
-                                        className="py-2.5 pl-16 pr-4 text-xs text-gray-400 italic"
+                                        className="py-2.5 pl-16 pr-4 text-xs text-faint italic"
                                       >
                                         No ASINs yet. Use + Add ASIN above.
                                       </td>
@@ -314,7 +314,7 @@ export default function SchemaTable({
       {/* Mobile Stacked View */}
       <div className="sm:hidden space-y-3">
         {addingBrand && (
-          <div className="bg-indigo-50 border border-indigo-200 rounded-md p-3">
+          <div className="bg-accent-soft border border-border rounded-md p-3">
             <AddItemInline
               mode="brand"
               placeholder="Enter new brand name..."
@@ -346,7 +346,7 @@ export default function SchemaTable({
               {brandExpanded && (
                 <div className="space-y-2">
                   {addingProductForBrandId === brand.id && (
-                    <div className="ml-4 bg-indigo-50 border border-indigo-200 rounded-md p-3">
+                    <div className="ml-4 bg-accent-soft border border-border rounded-md p-3">
                       <AddItemInline
                         mode="product"
                         placeholder={`New product under ${brand.name}...`}
@@ -358,7 +358,7 @@ export default function SchemaTable({
                   )}
 
                   {brand.products.length === 0 ? (
-                    <p className="ml-4 text-xs text-gray-500 italic py-1">
+                    <p className="ml-4 text-xs text-muted italic py-1">
                       No products yet, add one.
                     </p>
                   ) : (
@@ -392,7 +392,7 @@ export default function SchemaTable({
                           {productExpanded && (
                             <div className="space-y-2">
                               {addingAsinForProductId === product.id && (
-                                <div className="ml-8 bg-indigo-50 border border-indigo-200 rounded-md p-3">
+                                <div className="ml-8 bg-accent-soft border border-border rounded-md p-3">
                                   <AddItemInline
                                     mode="asin"
                                     placeholder="10-char ASIN (e.g. B08N5WRWNW)"

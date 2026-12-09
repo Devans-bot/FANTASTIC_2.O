@@ -16,14 +16,14 @@ const ADMIN_TABS: TabItem[] = [
     matchPrefix: "/admin/review",
   },
   {
+    label: "Submissions",
+    href: "/admin/submissions",
+    matchPrefix: "/admin/submissions",
+  },
+  {
     label: "Completed",
     href: "/admin/completed",
     matchPrefix: "/admin/completed",
-  },
-  {
-    label: "Phase 2 Reviews",
-    href: "/admin/submissions",
-    matchPrefix: "/admin/submissions",
   },
 ];
 
@@ -53,17 +53,18 @@ export default async function AdminLayout({
 
   const userDisplay =
     profile?.full_name?.trim() || profile?.email || user.email || "Admin";
+  const userEmail = profile?.email || user.email || "";
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
+    <div className="min-h-screen bg-background flex flex-col">
       <AppHeader
-        title="Fantastic_2.O"
         userDisplay={userDisplay}
+        userEmail={userEmail}
         roleLabel="Admin"
       />
       <TabNav tabs={ADMIN_TABS} />
       <AdminRealtimeSync />
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <main className="flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-6 py-4 sm:py-6">
         {children}
       </main>
     </div>

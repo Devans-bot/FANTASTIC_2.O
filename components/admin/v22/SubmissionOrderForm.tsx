@@ -5,6 +5,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertCircle, Check, CheckCircle2, Loader2, Plus, X } from "lucide-react";
 import SubmissionCounter from "@/components/admin/SubmissionCounter";
+import { Button } from "@/components/ui/button";
+import { FormField } from "@/components/ui/form-field";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { Toast } from "@/components/ui/toast";
 import {
   checkAsinExists,
   createAsinOrder,
@@ -239,24 +244,20 @@ export default function SubmissionOrderForm({
 
   return (
     <>
-      {toast && (
-        <div
-          role="status"
-          className="fixed bottom-4 right-4 z-40 flex items-center gap-2 rounded-lg bg-gray-900 text-white px-4 py-2.5 text-sm shadow-lg"
-        >
-          <CheckCircle2 className="w-4 h-4 text-green-400" />
-          <span>{toast}</span>
-        </div>
-      )}
+      <Toast
+        message={toast}
+        tone="success"
+        onDismiss={() => setToast(null)}
+      />
 
       <form
         onSubmit={handleSubmit}
-        className="bg-white rounded-lg border border-gray-200 shadow-sm p-5 sm:p-6 space-y-5"
+        className="bg-surface rounded-lg border border-border p-5 sm:p-6 space-y-6 pb-24 sm:pb-6"
       >
         {error && (
           <div
             role="alert"
-            className="flex items-start gap-2 rounded-md bg-red-50 border border-red-200 px-3.5 py-2.5 text-sm text-red-700"
+            className="flex items-start gap-2 rounded-md bg-danger-soft border border-danger/30 px-3.5 py-2.5 text-sm text-danger"
           >
             <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
             <span>{error}</span>
@@ -264,187 +265,147 @@ export default function SubmissionOrderForm({
         )}
 
         {/* 1. Brand */}
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between gap-2">
-            <label
-              htmlFor="order-brand"
-              className="block text-sm font-medium text-gray-700"
-            >
-              Brand <span className="text-red-500">*</span>
-            </label>
+        <FormField
+          id="order-brand"
+          label="Brand"
+          required
+          error={brandId === NEW_BRAND_OPTION ? newBrandError : null}
+          labelRight={
             <Link
               href="/admin/schema"
-              className="text-xs text-indigo-600 hover:underline"
+              className="text-xs font-medium text-accent hover:underline"
             >
               Manage in Article Schema Management
             </Link>
-          </div>
-
+          }
+        >
           {brandId === NEW_BRAND_OPTION ? (
-            <div className="space-y-1.5">
-              <div className="flex items-center gap-2">
-                <input
-                  id="order-brand"
-                  type="text"
-                  autoFocus
-                  disabled={savingBrand}
-                  value={newBrandName}
-                  onChange={(e) => {
-                    setNewBrandName(e.target.value);
-                    if (newBrandError) setNewBrandError(null);
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      handleConfirmAddBrand();
-                    } else if (e.key === "Escape") {
-                      e.preventDefault();
-                      handleBrandChange("");
-                    }
-                  }}
-                  placeholder="Enter new brand name..."
-                  className={`flex-1 rounded-md border px-3 py-2 text-sm shadow-sm focus:outline-none focus:ring-1 ${
-                    newBrandError
-                      ? "border-red-400 focus:border-red-500 focus:ring-red-500"
-                      : "border-indigo-400 focus:border-indigo-500 focus:ring-indigo-500"
-                  }`}
-                />
-                <button
-                  type="button"
-                  disabled={savingBrand}
-                  onClick={handleConfirmAddBrand}
-                  aria-label="Confirm add brand"
-                  className="p-2 rounded-md bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50"
-                >
-                  {savingBrand ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                  ) : (
-                    <Check className="w-4 h-4" />
-                  )}
-                </button>
-                <button
-                  type="button"
-                  disabled={savingBrand}
-                  onClick={() => handleBrandChange("")}
-                  aria-label="Cancel add brand"
-                  className="p-2 rounded-md border border-gray-300 bg-white text-gray-600 hover:bg-gray-50"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-              {newBrandError && (
-                <p role="alert" className="text-xs text-red-600 font-medium">
-                  {newBrandError}
-                </p>
-              )}
+            <div className="flex items-center gap-2">
+              <Input
+                id="order-brand"
+                type="text"
+                autoFocus
+                disabled={savingBrand}
+                error={Boolean(newBrandError)}
+                value={newBrandName}
+                onChange={(e) => {
+                  setNewBrandName(e.target.value);
+                  if (newBrandError) setNewBrandError(null);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    handleConfirmAddBrand();
+                  } else if (e.key === "Escape") {
+                    e.preventDefault();
+                    handleBrandChange("");
+                  }
+                }}
+                placeholder="Enter new brand name..."
+              />
+              <Button
+                variant="primary"
+                size="icon"
+                loading={savingBrand}
+                onClick={handleConfirmAddBrand}
+                aria-label="Confirm add brand"
+              >
+                {!savingBrand && <Check className="w-4 h-4" />}
+              </Button>
+              <Button
+                variant="secondary"
+                size="icon"
+                disabled={savingBrand}
+                onClick={() => handleBrandChange("")}
+                aria-label="Cancel add brand"
+              >
+                <X className="w-4 h-4" />
+              </Button>
             </div>
           ) : (
-            <select
+            <Select
               id="order-brand"
               required
               value={brandId}
               onChange={(e) => handleBrandChange(e.target.value)}
-              className="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
             >
               <option value="">Select Brand...</option>
               {brands.map((b) => (
-                <option
-                  key={b.id}
-                  value={b.id}
-                  className={b.is_hidden ? "text-gray-400" : "text-gray-900"}
-                >
+                <option key={b.id} value={b.id}>
                   {b.name}
                   {b.is_hidden ? " (Hidden)" : ""}
                 </option>
               ))}
               <option value={NEW_BRAND_OPTION}>+ New brand</option>
-            </select>
+            </Select>
           )}
-        </div>
+        </FormField>
 
         {/* 2. Product */}
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between gap-2">
-            <label
-              htmlFor="order-product"
-              className="block text-sm font-medium text-gray-700"
-            >
-              Product <span className="text-red-500">*</span>
-            </label>
+        <FormField
+          id="order-product"
+          label="Product"
+          required
+          error={productId === NEW_PRODUCT_OPTION ? newProductError : null}
+          labelRight={
             <Link
               href="/admin/schema"
-              className="text-xs text-indigo-600 hover:underline"
+              className="text-xs font-medium text-accent hover:underline"
             >
               Manage in Article Schema Management
             </Link>
-          </div>
-
+          }
+        >
           {productId === NEW_PRODUCT_OPTION ? (
-            <div className="space-y-1.5">
-              <div className="flex items-center gap-2">
-                <input
-                  id="order-product"
-                  type="text"
-                  autoFocus
-                  disabled={savingProduct}
-                  value={newProductName}
-                  onChange={(e) => {
-                    setNewProductName(e.target.value);
-                    if (newProductError) setNewProductError(null);
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      handleConfirmAddProduct();
-                    } else if (e.key === "Escape") {
-                      e.preventDefault();
-                      handleProductChange("");
-                    }
-                  }}
-                  placeholder={`Enter new product under ${selectedBrand?.name ?? "brand"}...`}
-                  className={`flex-1 rounded-md border px-3 py-2 text-sm shadow-sm focus:outline-none focus:ring-1 ${
-                    newProductError
-                      ? "border-red-400 focus:border-red-500 focus:ring-red-500"
-                      : "border-indigo-400 focus:border-indigo-500 focus:ring-indigo-500"
-                  }`}
-                />
-                <button
-                  type="button"
-                  disabled={savingProduct}
-                  onClick={handleConfirmAddProduct}
-                  aria-label="Confirm add product"
-                  className="p-2 rounded-md bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50"
-                >
-                  {savingProduct ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                  ) : (
-                    <Check className="w-4 h-4" />
-                  )}
-                </button>
-                <button
-                  type="button"
-                  disabled={savingProduct}
-                  onClick={() => handleProductChange("")}
-                  aria-label="Cancel add product"
-                  className="p-2 rounded-md border border-gray-300 bg-white text-gray-600 hover:bg-gray-50"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-              {newProductError && (
-                <p role="alert" className="text-xs text-red-600 font-medium">
-                  {newProductError}
-                </p>
-              )}
+            <div className="flex items-center gap-2">
+              <Input
+                id="order-product"
+                type="text"
+                autoFocus
+                disabled={savingProduct}
+                error={Boolean(newProductError)}
+                value={newProductName}
+                onChange={(e) => {
+                  setNewProductName(e.target.value);
+                  if (newProductError) setNewProductError(null);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    handleConfirmAddProduct();
+                  } else if (e.key === "Escape") {
+                    e.preventDefault();
+                    handleProductChange("");
+                  }
+                }}
+                placeholder={`Enter new product under ${selectedBrand?.name ?? "brand"}...`}
+              />
+              <Button
+                variant="primary"
+                size="icon"
+                loading={savingProduct}
+                onClick={handleConfirmAddProduct}
+                aria-label="Confirm add product"
+              >
+                {!savingProduct && <Check className="w-4 h-4" />}
+              </Button>
+              <Button
+                variant="secondary"
+                size="icon"
+                disabled={savingProduct}
+                onClick={() => handleProductChange("")}
+                aria-label="Cancel add product"
+              >
+                <X className="w-4 h-4" />
+              </Button>
             </div>
           ) : (
-            <select
+            <Select
               id="order-product"
               required
               disabled={!brandId || brandId === NEW_BRAND_OPTION}
               value={productId}
               onChange={(e) => handleProductChange(e.target.value)}
-              className="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 disabled:bg-gray-100 disabled:text-gray-400"
             >
               <option value="">
                 {!brandId || brandId === NEW_BRAND_OPTION
@@ -452,88 +413,73 @@ export default function SubmissionOrderForm({
                   : "Select Product..."}
               </option>
               {productsForBrand.map((p) => (
-                <option
-                  key={p.id}
-                  value={p.id}
-                  className={p.is_hidden ? "text-gray-400" : "text-gray-900"}
-                >
+                <option key={p.id} value={p.id}>
                   {p.name}
                   {p.is_hidden ? " (Hidden)" : ""}
                 </option>
               ))}
               <option value={NEW_PRODUCT_OPTION}>+ New product</option>
-            </select>
+            </Select>
           )}
-        </div>
+        </FormField>
 
         {/* 3. ASIN */}
-        <div className="space-y-2">
-          <label
-            htmlFor="order-asin"
-            className="block text-sm font-medium text-gray-700"
-          >
-            ASIN <span className="text-red-500">*</span>
-          </label>
-
+        <FormField
+          id="order-asin"
+          label="ASIN"
+          required
+          error={
+            asinSelection === NEW_ASIN_OPTION && asinStatus === "duplicate"
+              ? "This ASIN already exists, change it"
+              : null
+          }
+        >
           {asinSelection === NEW_ASIN_OPTION ? (
             <div className="space-y-1.5">
               <div className="flex items-center gap-2">
-                <input
+                <Input
                   id="order-asin"
                   type="text"
                   autoFocus
+                  error={asinStatus === "duplicate"}
                   value={newAsinCode}
                   onChange={(e) =>
                     setNewAsinCode(e.target.value.toUpperCase().trim())
                   }
                   placeholder="e.g. B08N5WRWNW"
-                  className={`flex-1 rounded-md border px-3 py-2 text-sm font-mono uppercase shadow-sm focus:outline-none focus:ring-1 ${
-                    asinStatus === "duplicate"
-                      ? "border-red-400 focus:border-red-500 focus:ring-red-500"
-                      : "border-indigo-400 focus:border-indigo-500 focus:ring-indigo-500"
-                  }`}
+                  className="font-mono uppercase"
                 />
-                <button
-                  type="button"
+                <Button
+                  variant="secondary"
+                  size="icon"
                   onClick={() => {
                     setAsinSelection("");
                     setNewAsinCode("");
                   }}
                   aria-label="Back to ASIN list"
-                  className="p-2 rounded-md border border-gray-300 bg-white text-gray-600 hover:bg-gray-50"
                 >
                   <X className="w-4 h-4" />
-                </button>
+                </Button>
               </div>
               {asinStatus === "checking" && (
-                <p className="text-xs text-gray-500 inline-flex items-center gap-1">
+                <p className="text-xs text-muted inline-flex items-center gap-1">
                   <Loader2 className="w-3 h-3 animate-spin" /> Checking ASIN
                   availability...
                 </p>
               )}
-              {asinStatus === "duplicate" && (
-                <p
-                  role="alert"
-                  className="text-xs text-red-600 inline-flex items-center gap-1 font-medium"
-                >
-                  <AlertCircle className="w-3.5 h-3.5" /> This ASIN already
-                  exists, change it
-                </p>
-              )}
               {asinStatus === "available" && (
-                <p className="text-xs text-green-600 inline-flex items-center gap-1">
+                <p className="text-xs text-success inline-flex items-center gap-1">
                   <CheckCircle2 className="w-3.5 h-3.5" /> ASIN is available
                 </p>
               )}
             </div>
           ) : (
-            <select
+            <Select
               id="order-asin"
               required
               disabled={!productId || productId === NEW_PRODUCT_OPTION}
               value={asinSelection}
               onChange={(e) => setAsinSelection(e.target.value)}
-              className="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 disabled:bg-gray-100 disabled:text-gray-400"
             >
               <option value="">
                 {!productId || productId === NEW_PRODUCT_OPTION
@@ -556,18 +502,12 @@ export default function SubmissionOrderForm({
                 );
               })}
               <option value={NEW_ASIN_OPTION}>+ New ASIN code</option>
-            </select>
+            </Select>
           )}
-        </div>
+        </FormField>
 
         {/* 4. Submission Limit */}
-        <div className="space-y-1.5">
-          <label
-            htmlFor="order-limit"
-            className="block text-sm font-medium text-gray-700"
-          >
-            Submission limit <span className="text-red-500">*</span>
-          </label>
+        <FormField id="order-limit" label="Submission limit" required>
           <div>
             <SubmissionCounter
               id="order-limit"
@@ -576,30 +516,28 @@ export default function SubmissionOrderForm({
               onChange={setLimit}
             />
           </div>
-        </div>
+        </FormField>
 
-        {/* 5. Submit */}
-        <div className="pt-2 flex flex-col sm:flex-row sm:justify-end gap-3 border-t border-gray-100">
-          <button
-            type="button"
+        {/* 5. Submit (sticky bottom bar on mobile) */}
+        <div className="fixed sm:static bottom-0 left-0 right-0 z-20 bg-surface/95 sm:bg-transparent backdrop-blur-md sm:backdrop-blur-none border-t border-border p-4 sm:p-0 sm:pt-4 flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
+          <Button
+            variant="secondary"
             disabled={submitting}
             onClick={() => router.push("/admin/orders")}
-            className="w-full sm:w-auto px-4 py-2.5 rounded-md border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50"
+            className="w-full sm:w-auto"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             type="submit"
-            disabled={!isValid || submitting}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-md bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            variant="primary"
+            loading={submitting}
+            disabled={!isValid}
+            className="w-full sm:w-auto"
           >
-            {submitting ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              <Plus className="w-4 h-4" />
-            )}
-            {submitting ? "Creating..." : "Create ASIN Order"}
-          </button>
+            {!submitting && <Plus className="w-4 h-4" />}
+            {submitting ? "Creating..." : "New Submission Order"}
+          </Button>
         </div>
       </form>
     </>

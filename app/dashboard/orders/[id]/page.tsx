@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { AlertCircle, ArrowLeft } from "lucide-react";
 import ReadOnlyOrderView from "@/components/buyer/ReadOnlyOrderView";
 import StatusBadge from "@/components/common/StatusBadge";
+import { AsinPill } from "@/components/ui/data-table";
 import { getMyOrder } from "@/lib/queries/buyer";
 import { createClient } from "@/lib/supabase/server";
 import type { OrderStatus } from "@/types/db";
@@ -11,7 +12,7 @@ export const dynamic = "force-dynamic";
 
 function getStatusVariant(status: OrderStatus) {
   if (status === "completed") return "success" as const;
-  if (status === "approved") return "default" as const;
+  if (status === "approved") return "info" as const;
   return "warning" as const;
 }
 
@@ -35,13 +36,13 @@ export default async function BuyerOrderDetailPage({
       <div className="max-w-3xl mx-auto space-y-4">
         <Link
           href="/dashboard"
-          className="inline-flex items-center text-sm font-medium text-indigo-600 hover:text-indigo-800"
+          className="inline-flex items-center text-sm font-medium text-accent hover:text-accent-hover"
         >
           <ArrowLeft className="w-4 h-4 mr-1" /> Back to Dashboard
         </Link>
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-md bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700"
+          className="flex items-start gap-2 rounded-md bg-danger-soft border border-danger/30 px-4 py-3 text-sm text-danger"
         >
           <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
           <span>Failed to load order: {error}</span>
@@ -59,22 +60,25 @@ export default async function BuyerOrderDetailPage({
       <div className="flex items-center justify-between gap-4">
         <Link
           href="/dashboard"
-          className="inline-flex items-center text-sm font-medium text-indigo-600 hover:text-indigo-800"
+          className="inline-flex items-center text-sm font-medium text-accent hover:text-accent-hover"
         >
           <ArrowLeft className="w-4 h-4 mr-1" /> Back to Dashboard
         </Link>
       </div>
 
-      <div className="bg-white rounded-lg border border-gray-200 shadow-sm p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <p className="text-xs font-medium uppercase tracking-wide text-gray-500">
+      <div className="bg-surface rounded-lg border border-border p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="space-y-1.5">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.04em] text-muted">
             ASIN Order
           </p>
-          <h1 className="text-xl sm:text-2xl font-bold font-mono text-gray-900">
-            {order.asin}
-          </h1>
-          <p className="text-sm text-gray-600 mt-0.5">
-            {order.brand_name} · {order.product_wanted_name}
+          <div>
+            <AsinPill asin={order.asin} />
+          </div>
+          <p className="text-sm text-muted">
+            <span className="font-bold text-foreground">
+              {order.brand_name}
+            </span>{" "}
+            · {order.product_wanted_name}
           </p>
         </div>
 

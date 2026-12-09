@@ -6,7 +6,6 @@ import {
   AlertCircle,
   CheckCircle2,
   ExternalLink,
-  Loader2,
   Lock,
   Maximize2,
   Send,
@@ -14,6 +13,11 @@ import {
 } from "lucide-react";
 import ScreenshotUpload from "@/components/buyer/ScreenshotUpload";
 import StageToggle from "@/components/buyer/StageToggle";
+import { Button } from "@/components/ui/button";
+import { AsinPill } from "@/components/ui/data-table";
+import { Dialog } from "@/components/ui/dialog";
+import { FormField } from "@/components/ui/form-field";
+import { Input } from "@/components/ui/input";
 import { formatDate, formatINR } from "@/lib/format";
 import { submitPhase2Order } from "@/lib/queries/buyer";
 import {
@@ -159,25 +163,25 @@ export default function ReadOnlyOrderView({
     url: string | null | undefined
   ) => (
     <div>
-      <dt className="text-gray-500 mb-2">{label}</dt>
+      <dt className="text-muted mb-2">{label}</dt>
       <dd>
         {url ? (
           <button
             type="button"
             onClick={() => setLightboxUrl(url)}
-            className="group relative inline-block rounded-lg border border-gray-200 bg-gray-50 p-2 hover:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="group relative inline-block rounded-lg border border-border bg-surface-2 p-2 hover:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <img
               src={url}
               alt={label}
               className="max-h-48 w-auto rounded object-contain"
             />
-            <span className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-indigo-600">
+            <span className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-accent">
               <Maximize2 className="w-3.5 h-3.5" /> View larger
             </span>
           </button>
         ) : (
-          <p className="text-xs text-gray-500 italic">
+          <p className="text-xs text-muted italic">
             Screenshot unavailable.
           </p>
         )}
@@ -189,7 +193,7 @@ export default function ReadOnlyOrderView({
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-4">
         <StageToggle stage={phase} onChange={setPhase} />
-        <span className="text-xs text-gray-500">
+        <span className="text-xs text-muted">
           Submitted {formatDate(order.submitted_at)}
         </span>
       </div>
@@ -197,34 +201,34 @@ export default function ReadOnlyOrderView({
       {success && (
         <div
           role="status"
-          className="flex items-center gap-2 rounded-md bg-green-50 border border-green-200 px-4 py-3 text-sm text-green-800"
+          className="flex items-center gap-2 rounded-md bg-success-soft border border-success/30 px-4 py-3 text-sm text-success"
         >
-          <CheckCircle2 className="w-4 h-4 text-green-600 flex-shrink-0" />
+          <CheckCircle2 className="w-4 h-4 text-success flex-shrink-0" />
           <span>{success}</span>
         </div>
       )}
 
       {phase === 2 ? (
         order.status === "pending" ? (
-          <section className="bg-amber-50 border border-amber-200 rounded-lg p-8 text-center space-y-3">
-            <div className="mx-auto w-11 h-11 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center">
+          <section className="bg-surface rounded-lg border border-border p-8 text-center space-y-3">
+            <div className="mx-auto w-11 h-11 rounded-full bg-surface-2 text-muted flex items-center justify-center border border-border">
               <Lock className="w-5 h-5" />
             </div>
-            <h2 className="text-base font-semibold text-amber-950">
+            <h2 className="text-base font-semibold text-foreground">
               Phase 2 Locked
             </h2>
-            <p className="text-sm text-amber-800">
-              Post-delivery details unlock after admin approval.
+            <p className="text-sm text-muted">
+              Unlocks after admin approval.
             </p>
           </section>
         ) : order.phase2_submitted_at || order.status === "completed" ? (
-          <div className="bg-white rounded-lg border border-gray-200 shadow-sm p-5 sm:p-6 space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-3">
-              <h2 className="text-base font-semibold text-gray-900">
+          <div className="bg-surface rounded-lg border border-border shadow-sm p-5 sm:p-6 space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+              <h2 className="text-base font-semibold text-foreground">
                 Phase 2 — Post-Delivery Details
               </h2>
               {order.phase2_submitted_at && (
-                <span className="text-xs text-gray-500">
+                <span className="text-xs text-muted">
                   Submitted {formatDate(order.phase2_submitted_at)}
                 </span>
               )}
@@ -232,20 +236,20 @@ export default function ReadOnlyOrderView({
 
             <dl className="grid grid-cols-1 sm:grid-cols-2 gap-5 text-sm">
               <div className="sm:col-span-2">
-                <dt className="text-gray-500">Live Review Link</dt>
+                <dt className="text-muted">Live Review Link</dt>
                 <dd className="mt-0.5 break-all">
                   {order.live_review_link ? (
                     <a
                       href={order.live_review_link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-indigo-600 hover:underline"
+                      className="inline-flex items-center gap-1 text-accent hover:underline"
                     >
                       {order.live_review_link}
                       <ExternalLink className="w-3.5 h-3.5 flex-shrink-0" />
                     </a>
                   ) : (
-                    <span className="text-gray-400">—</span>
+                    <span className="text-faint">—</span>
                   )}
                 </dd>
               </div>
@@ -267,13 +271,13 @@ export default function ReadOnlyOrderView({
         ) : (
           <form
             onSubmit={handleSubmitPhase2}
-            className="bg-white rounded-lg border border-gray-200 shadow-sm p-5 sm:p-6 space-y-5"
+            className="bg-surface rounded-lg border border-border p-5 sm:p-6 space-y-5 pb-24 sm:pb-6"
           >
-            <div className="border-b border-gray-100 pb-3">
-              <h2 className="text-base font-semibold text-gray-900">
+            <div className="border-b border-border pb-3">
+              <h2 className="text-base font-semibold text-foreground">
                 Phase 2 Unlocked — Submit Post-Delivery Details
               </h2>
-              <p className="text-xs text-gray-500 mt-0.5">
+              <p className="text-xs text-muted mt-0.5">
                 Your Phase 1 order was approved. Upload your delivery and review
                 proof below.
               </p>
@@ -282,7 +286,7 @@ export default function ReadOnlyOrderView({
             {error && (
               <div
                 role="alert"
-                className="flex items-start gap-2 rounded-md bg-red-50 border border-red-200 px-3.5 py-2.5 text-sm text-red-700"
+                className="flex items-start gap-2 rounded-md bg-danger-soft border border-danger/30 px-3.5 py-2.5 text-sm text-danger"
               >
                 <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
                 <span>{error}</span>
@@ -305,29 +309,27 @@ export default function ReadOnlyOrderView({
               onChange={setLiveReviewFile}
             />
 
-            <div className="space-y-1.5">
-              <label
-                htmlFor="live-review-link"
-                className="block text-sm font-medium text-gray-700"
-              >
-                Live Review Link <span className="text-red-500">*</span>
-              </label>
-              <input
+            <FormField
+              id="live-review-link"
+              label="Live Review Link"
+              required
+              error={
+                liveReviewLink && !isReviewLinkValid
+                  ? "Link must start with http:// or https://."
+                  : null
+              }
+            >
+              <Input
                 id="live-review-link"
                 type="url"
                 required
                 disabled={submitting}
+                error={Boolean(liveReviewLink && !isReviewLinkValid)}
                 value={liveReviewLink}
                 onChange={(e) => setLiveReviewLink(e.target.value)}
                 placeholder="https://amazon.in/review/..."
-                className="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
               />
-              {liveReviewLink && !isReviewLinkValid && (
-                <p className="text-xs text-red-600">
-                  Link must start with http:// or https://.
-                </p>
-              )}
-            </div>
+            </FormField>
 
             <ScreenshotUpload
               id="seller-feedback-screenshot"
@@ -337,44 +339,37 @@ export default function ReadOnlyOrderView({
               onChange={setSellerFeedbackFile}
             />
 
-            <div className="pt-2 flex justify-end border-t border-gray-100">
-              <button
+            <div className="fixed sm:static bottom-0 left-0 right-0 z-20 bg-surface/95 sm:bg-transparent backdrop-blur-md sm:backdrop-blur-none border-t border-border p-4 sm:p-0 sm:pt-4 flex justify-end">
+              <Button
                 type="submit"
-                disabled={!isPhase2Valid || submitting}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-md bg-indigo-600 px-6 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                variant="primary"
+                loading={submitting}
+                disabled={!isPhase2Valid}
+                className="w-full sm:w-auto"
               >
-                {submitting ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    Submitting Phase 2...
-                  </>
-                ) : (
-                  <>
-                    <Send className="w-4 h-4" />
-                    Submit Phase 2
-                  </>
-                )}
-              </button>
+                {!submitting && <Send className="w-4 h-4" />}
+                {submitting ? "Submitting Phase 2..." : "Submit Phase 2"}
+              </Button>
             </div>
           </form>
         )
       ) : (
-        <div className="bg-white rounded-lg border border-gray-200 shadow-sm p-5 sm:p-6 space-y-6">
+        <div className="bg-surface rounded-lg border border-border shadow-sm p-5 sm:p-6 space-y-6">
           {/* Profile Information */}
           <section className="space-y-3">
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500 border-b border-gray-100 pb-2">
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-muted border-b border-border pb-2">
               Profile Information
             </h2>
             <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
               <div>
-                <dt className="text-gray-500">Profile Name</dt>
-                <dd className="mt-0.5 font-medium text-gray-900">
+                <dt className="text-muted">Profile Name</dt>
+                <dd className="mt-0.5 font-medium text-foreground">
                   {order.profile_name}
                 </dd>
               </div>
               <div>
-                <dt className="text-gray-500">Brand</dt>
-                <dd className="mt-0.5 font-medium text-gray-900">
+                <dt className="text-muted">Brand</dt>
+                <dd className="mt-0.5 font-bold text-foreground">
                   {order.brand_name}
                 </dd>
               </div>
@@ -383,43 +378,43 @@ export default function ReadOnlyOrderView({
 
           {/* Product Details */}
           <section className="space-y-3">
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500 border-b border-gray-100 pb-2">
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-muted border-b border-border pb-2">
               Product Details
             </h2>
             <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
               <div>
-                <dt className="text-gray-500">Product Ordered</dt>
-                <dd className="mt-0.5 font-medium text-gray-900">
+                <dt className="text-muted">Product Ordered</dt>
+                <dd className="mt-0.5 font-medium text-foreground">
                   {order.product_ordered_name}
                 </dd>
               </div>
               <div>
-                <dt className="text-gray-500">Product Wanted</dt>
-                <dd className="mt-0.5 font-medium text-gray-900">
+                <dt className="text-muted">Product Wanted</dt>
+                <dd className="mt-0.5 font-medium text-foreground">
                   {order.product_wanted_name}
                 </dd>
               </div>
               <div>
-                <dt className="text-gray-500">ASIN</dt>
-                <dd className="mt-0.5 font-mono font-semibold text-gray-900">
-                  {order.asin}
+                <dt className="text-muted">ASIN</dt>
+                <dd className="mt-1">
+                  <AsinPill asin={order.asin} />
                 </dd>
               </div>
               <div>
-                <dt className="text-gray-500">Platform</dt>
-                <dd className="mt-0.5 font-medium text-gray-900">
+                <dt className="text-muted">Platform</dt>
+                <dd className="mt-0.5 font-medium text-foreground">
                   {order.platform_label}
                 </dd>
               </div>
               <div>
-                <dt className="text-gray-500">Deal Type</dt>
-                <dd className="mt-0.5 font-medium text-gray-900">
+                <dt className="text-muted">Deal Type</dt>
+                <dd className="mt-0.5 font-medium text-foreground">
                   {order.deal_type_label}
                 </dd>
               </div>
               <div>
-                <dt className="text-gray-500">Order Amount</dt>
-                <dd className="mt-0.5 font-semibold text-gray-900">
+                <dt className="text-muted">Order Amount</dt>
+                <dd className="mt-0.5 font-semibold font-mono tabular-nums text-foreground">
                   {formatINR(order.order_amount)}
                 </dd>
               </div>
@@ -428,30 +423,30 @@ export default function ReadOnlyOrderView({
 
           {/* Order & Manager */}
           <section className="space-y-3">
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500 border-b border-gray-100 pb-2">
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-muted border-b border-border pb-2">
               Order &amp; Manager
             </h2>
             <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
               <div>
-                <dt className="text-gray-500">Manager</dt>
-                <dd className="mt-0.5 font-medium text-gray-900">
+                <dt className="text-muted">Manager</dt>
+                <dd className="mt-0.5 font-medium text-foreground">
                   {order.manager_label}
                 </dd>
               </div>
               <div>
-                <dt className="text-gray-500">Contact Number</dt>
-                <dd className="mt-0.5 font-medium text-gray-900">
+                <dt className="text-muted">Contact Number</dt>
+                <dd className="mt-0.5 font-medium font-mono text-foreground">
                   {order.contact_number}
                 </dd>
               </div>
               <div className="sm:col-span-2">
-                <dt className="text-gray-500">Order Link</dt>
+                <dt className="text-muted">Order Link</dt>
                 <dd className="mt-0.5 break-all">
                   <a
                     href={order.order_link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-indigo-600 hover:underline"
+                    className="inline-flex items-center gap-1 text-accent hover:underline"
                   >
                     {order.order_link}
                     <ExternalLink className="w-3.5 h-3.5 flex-shrink-0" />
@@ -469,34 +464,28 @@ export default function ReadOnlyOrderView({
         </div>
       )}
 
-      {lightboxUrl && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Screenshot preview"
+      <Dialog
+        open={Boolean(lightboxUrl)}
+        onClose={() => setLightboxUrl(null)}
+        ariaLabel="Screenshot preview"
+        className="max-w-4xl p-3 relative"
+      >
+        <button
+          type="button"
           onClick={() => setLightboxUrl(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
+          aria-label="Close preview"
+          className="absolute top-3 right-3 rounded-full bg-surface/90 p-1.5 text-muted hover:text-foreground border border-border"
         >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="relative max-w-4xl w-full bg-white rounded-lg p-3 shadow-2xl"
-          >
-            <button
-              type="button"
-              onClick={() => setLightboxUrl(null)}
-              aria-label="Close preview"
-              className="absolute top-3 right-3 rounded-full bg-white/90 p-1.5 text-gray-700 hover:text-gray-900 shadow border border-gray-200"
-            >
-              <X className="w-5 h-5" />
-            </button>
-            <img
-              src={lightboxUrl}
-              alt="Screenshot full view"
-              className="max-h-[82vh] w-full object-contain rounded"
-            />
-          </div>
-        </div>
-      )}
+          <X className="w-5 h-5" />
+        </button>
+        {lightboxUrl && (
+          <img
+            src={lightboxUrl}
+            alt="Screenshot full view"
+            className="max-h-[82vh] w-full object-contain rounded-sm"
+          />
+        )}
+      </Dialog>
     </div>
   );
 }

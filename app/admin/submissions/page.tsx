@@ -1,45 +1,56 @@
+import { Suspense } from "react";
 import { AlertCircle } from "lucide-react";
-import AdminOrdersQueue from "@/components/admin/orders/AdminOrdersQueue";
-import { fetchAdminOrders } from "@/lib/queries/admin";
+import FilterBar from "@/components/admin/FilterBar";
+import PageHeader from "@/components/layout/PageHeader";
+import { TableSkeleton } from "@/components/ui/data-table";
+import {
+  fetchAsinOrders,
+  fetchBrands,
+  fetchProducts,
+} from "@/lib/queries/admin";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminPhase2ReviewsPage() {
+export default async function AdminSubmissionsPage() {
   const supabase = await createClient();
-  const { data: orders, error } = await fetchAdminOrders(
-    supabase,
-    "approved",
-    true
+
+  const [ordersRes, brandsRes, productsRes] = await Promise.all([
+    fetchAsinOrders(supabase),
+    fetchBrands(supabase),
+    fetchProducts(supabase),
+  ]);
+
+  const error = ordersRes.error || brandsRes.error || productsRes.error;
+  const fullOrders = ordersRes.data.filter(
+    (o) => o.submission_count >= o.submission_limit
   );
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl sm:text-2xl font-bold text-gray-900">
-          Phase 2 Reviews
-        </h1>
-        <p className="text-sm text-gray-500 mt-0.5">
-          Review submitted Phase 2 post-delivery forms and mark orders
-          completed.
-        </p>
-      </div>
+      <PageHeader
+        title="Submissions"
+        subtitle="ASIN orders that have reached their submission limit."
+      />
 
       {error ? (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-md bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700"
+          className="flex items-start gap-2 rounded-md bg-danger-soft border border-danger/30 px-4 py-3 text-sm text-danger"
         >
           <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
-          <span>Failed to load Phase 2 reviews: {error}</span>
+          <span>Failed to load completed submissions: {error}</span>
         </div>
       ) : (
-        <AdminOrdersQueue
-          initialOrders={orders}
-          emptyTitle="No Phase 2 submissions to review"
-          emptyDescription="Approved orders with submitted Phase 2 post-delivery forms will appear here."
-          removeOnComplete
-        />
+        <Suspense fallback={<TableSkeleton rows={5} />}>
+          <FilterBar
+            orders={fullOrders}
+            brands={brandsRes.data}
+            products={productsRes.data}
+            emptyTitle="No completed submission limits yet"
+            emptyDescription="ASIN orders that reach their submission limit will move here automatically."
+          />
+        </Suspense>
       )}
     </div>
   );

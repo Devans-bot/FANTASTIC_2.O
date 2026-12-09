@@ -148,8 +148,8 @@ export default function ManageableSelect({
 
   return (
     <div ref={containerRef} className="relative space-y-1.5">
-      <label htmlFor={id} className="block text-sm font-medium text-gray-700">
-        {label} <span className="text-red-500">*</span>
+      <label htmlFor={id} className="block text-[13px] font-medium text-foreground">
+        {label} <span className="text-danger">*</span>
       </label>
 
       <button
@@ -162,27 +162,27 @@ export default function ManageableSelect({
           setOpen((prev) => !prev);
           setMenuItemId(null);
         }}
-        className="w-full flex items-center justify-between rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed"
+        className="w-full flex items-center justify-between rounded-sm border border-border-strong bg-surface px-3 py-2 text-sm shadow-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-ring disabled:bg-surface-2 disabled:text-faint disabled:cursor-not-allowed"
       >
         <span className="truncate flex items-center gap-2">
           {selectedItem ? (
             <>
-              <span className="text-gray-900">{selectedItem.name}</span>
+              <span className="text-foreground">{selectedItem.name}</span>
               {selectedItem.is_hidden && (
                 <StatusBadge label="Hidden" variant="warning" />
               )}
             </>
           ) : (
-            <span className="text-gray-400">{placeholder}</span>
+            <span className="text-faint">{placeholder}</span>
           )}
         </span>
-        <ChevronDown className="w-4 h-4 text-gray-400 flex-shrink-0" />
+        <ChevronDown className="w-4 h-4 text-faint flex-shrink-0" />
       </button>
 
       {open && !disabled && (
-        <div className="absolute z-30 mt-1 w-full rounded-md bg-white border border-gray-200 shadow-lg overflow-hidden">
+        <div className="absolute z-30 mt-1 w-full rounded-md bg-surface border border-border shadow-sm overflow-hidden">
           {/* Top bar: "+" button or inline add input */}
-          <div className="p-2 border-b border-gray-100 bg-gray-50">
+          <div className="p-2 border-b border-border bg-surface-2">
             {adding ? (
               <div className="flex items-center gap-1.5">
                 <input
@@ -200,14 +200,14 @@ export default function ManageableSelect({
                     }
                   }}
                   placeholder={`New ${label.toLowerCase()} name...`}
-                  className="flex-1 rounded border border-gray-300 px-2.5 py-1.5 text-sm focus:border-indigo-500 focus:outline-none"
+                  className="flex-1 rounded-sm border border-border-strong bg-surface px-2.5 py-1.5 text-sm text-foreground placeholder:text-faint focus:border-accent focus:outline-none"
                 />
                 <button
                   type="button"
                   disabled={busy || !newName.trim()}
                   onClick={handleConfirmAdd}
                   aria-label={`Confirm add ${label}`}
-                  className="p-1.5 rounded bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50"
+                  className="p-1.5 rounded-sm bg-accent text-accent-fg hover:bg-accent-hover disabled:opacity-50"
                 >
                   <Check className="w-4 h-4" />
                 </button>
@@ -218,7 +218,7 @@ export default function ManageableSelect({
                     setNewName("");
                   }}
                   aria-label="Cancel add"
-                  className="p-1.5 rounded border border-gray-300 bg-white text-gray-600 hover:bg-gray-50"
+                  className="p-1.5 rounded-sm border border-border-strong bg-surface text-muted hover:bg-surface-2"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -230,7 +230,7 @@ export default function ManageableSelect({
                   setAdding(true);
                   setActionError(null);
                 }}
-                className="w-full flex items-center gap-2 px-2 py-1.5 rounded text-sm font-medium text-indigo-600 hover:bg-indigo-50"
+                className="w-full flex items-center gap-2 px-2 py-1.5 rounded-sm text-sm font-medium text-accent hover:bg-accent-soft"
               >
                 <Plus className="w-4 h-4" />
                 <span>Add new {label.toLowerCase()}</span>
@@ -239,7 +239,7 @@ export default function ManageableSelect({
           </div>
 
           {actionError && (
-            <div className="px-3 py-2 bg-red-50 border-b border-red-100 text-xs text-red-700">
+            <div className="px-3 py-2 bg-danger-soft border-b border-danger/20 text-xs text-danger">
               {actionError}
             </div>
           )}
@@ -248,10 +248,10 @@ export default function ManageableSelect({
           <ul
             role="listbox"
             aria-label={label}
-            className="max-h-60 overflow-y-auto divide-y divide-gray-100"
+            className="max-h-60 overflow-y-auto divide-y divide-border"
           >
             {items.length === 0 ? (
-              <li className="px-3 py-4 text-center text-xs text-gray-500">
+              <li className="px-3 py-4 text-center text-xs text-muted">
                 No {label.toLowerCase()}s yet. Click + above to add one.
               </li>
             ) : (
@@ -263,7 +263,7 @@ export default function ManageableSelect({
                 return (
                   <li key={item.id} className="relative">
                     {isRenaming ? (
-                      <div className="flex items-center gap-1.5 px-3 py-2 bg-indigo-50">
+                      <div className="flex items-center gap-1.5 px-3 py-2 bg-accent-soft">
                         <input
                           type="text"
                           autoFocus
@@ -278,14 +278,14 @@ export default function ManageableSelect({
                               setRenameValue("");
                             }
                           }}
-                          className="flex-1 rounded border border-gray-300 px-2 py-1 text-sm bg-white focus:border-indigo-500 focus:outline-none"
+                          className="flex-1 rounded-sm border border-border-strong px-2 py-1 text-sm bg-surface text-foreground focus:border-accent focus:outline-none"
                         />
                         <button
                           type="button"
                           disabled={busy || !renameValue.trim()}
                           onClick={() => handleConfirmRename(item.id)}
                           aria-label="Save rename"
-                          className="p-1 rounded bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50"
+                          className="p-1 rounded-sm bg-accent text-accent-fg hover:bg-accent-hover disabled:opacity-50"
                         >
                           <Check className="w-3.5 h-3.5" />
                         </button>
@@ -296,7 +296,7 @@ export default function ManageableSelect({
                             setRenameValue("");
                           }}
                           aria-label="Cancel rename"
-                          className="p-1 rounded border border-gray-300 bg-white text-gray-600 hover:bg-gray-50"
+                          className="p-1 rounded-sm border border-border-strong bg-surface text-muted hover:bg-surface-2"
                         >
                           <X className="w-3.5 h-3.5" />
                         </button>
@@ -305,8 +305,8 @@ export default function ManageableSelect({
                       <div
                         className={`flex items-center justify-between gap-2 px-3 py-2 text-sm ${
                           isSelected
-                            ? "bg-indigo-50 text-indigo-900 font-medium"
-                            : "hover:bg-gray-50 text-gray-800"
+                            ? "bg-accent-soft text-accent font-medium"
+                            : "hover:bg-surface-2 text-foreground"
                         }`}
                       >
                         <button
@@ -331,7 +331,7 @@ export default function ManageableSelect({
                             setMenuItemId(isMenuOpen ? null : item.id);
                           }}
                           aria-label={`Manage ${item.name}`}
-                          className="p-1 rounded text-gray-400 hover:text-gray-700 hover:bg-gray-100"
+                          className="p-1 rounded-sm text-faint hover:text-foreground hover:bg-surface-2"
                         >
                           <MoreVertical className="w-4 h-4" />
                         </button>
@@ -339,7 +339,7 @@ export default function ManageableSelect({
                     )}
 
                     {isMenuOpen && !isRenaming && (
-                      <div className="bg-gray-50 border-t border-gray-100 px-3 py-1.5 flex items-center justify-end gap-2 text-xs">
+                      <div className="bg-surface-2 border-t border-border px-3 py-1.5 flex items-center justify-end gap-2 text-xs">
                         <button
                           type="button"
                           onClick={() => {
@@ -347,7 +347,7 @@ export default function ManageableSelect({
                             setRenameValue(item.name);
                             setMenuItemId(null);
                           }}
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded text-gray-700 hover:bg-gray-200"
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-sm text-foreground hover:bg-border"
                         >
                           <Pencil className="w-3 h-3" /> Rename
                         </button>
@@ -355,7 +355,7 @@ export default function ManageableSelect({
                           type="button"
                           disabled={busy}
                           onClick={() => handleToggleHide(item)}
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded text-gray-700 hover:bg-gray-200"
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-sm text-foreground hover:bg-border"
                         >
                           {item.is_hidden ? (
                             <>
@@ -370,7 +370,7 @@ export default function ManageableSelect({
                         <button
                           type="button"
                           onClick={() => setConfirmDeleteItem(item)}
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded text-red-600 hover:bg-red-100"
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-sm text-danger hover:bg-danger-soft"
                         >
                           <Trash2 className="w-3 h-3" /> Delete
                         </button>
@@ -390,22 +390,22 @@ export default function ManageableSelect({
           role="dialog"
           aria-modal="true"
           aria-labelledby={`${id}-delete-title`}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/40 backdrop-blur-[1px] p-4"
         >
-          <div className="bg-white rounded-lg max-w-md w-full p-6 shadow-xl border border-gray-200 space-y-4">
+          <div className="bg-surface rounded-lg max-w-md w-full p-6 shadow-sm border border-border space-y-4">
             <h3
               id={`${id}-delete-title`}
-              className="text-base font-semibold text-gray-900"
+              className="text-base font-semibold text-foreground"
             >
               Delete &ldquo;{confirmDeleteItem.name}&rdquo;?
             </h3>
-            <p className="text-sm text-gray-600">{deleteWarning}</p>
+            <p className="text-sm text-muted">{deleteWarning}</p>
             <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2">
               <button
                 type="button"
                 disabled={busy}
                 onClick={() => setConfirmDeleteItem(null)}
-                className="w-full sm:w-auto px-4 py-2 rounded-md border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50"
+                className="w-full sm:w-auto px-4 py-2 rounded-md border border-border-strong bg-surface text-sm font-medium text-foreground hover:bg-surface-2"
               >
                 Cancel
               </button>
@@ -413,7 +413,7 @@ export default function ManageableSelect({
                 type="button"
                 disabled={busy}
                 onClick={handleConfirmDelete}
-                className="w-full sm:w-auto px-4 py-2 rounded-md bg-red-600 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50"
+                className="w-full sm:w-auto px-4 py-2 rounded-md bg-danger text-sm font-medium text-accent-fg hover:opacity-90 disabled:opacity-50"
               >
                 {busy ? "Deleting..." : "Delete"}
               </button>

@@ -49,7 +49,7 @@ export default function BrandRow({
     <>
       {/* Desktop Table Row */}
       <tr
-        className={`hidden sm:table-row bg-indigo-50/40 hover:bg-indigo-50/70 transition-colors ${
+        className={`hidden sm:table-row bg-accent-soft/45 hover:bg-accent-soft/75 transition-colors ${
           brand.is_hidden ? "opacity-60" : ""
         }`}
       >
@@ -62,7 +62,7 @@ export default function BrandRow({
                 isExpanded ? `Collapse ${brand.name}` : `Expand ${brand.name}`
               }
               aria-expanded={isExpanded}
-              className="p-0.5 rounded text-gray-600 hover:text-gray-900 hover:bg-indigo-100"
+              className="p-0.5 rounded-sm text-muted hover:text-foreground hover:bg-accent-soft"
             >
               {isExpanded ? (
                 <ChevronDown className="w-4 h-4" />
@@ -83,7 +83,7 @@ export default function BrandRow({
               <button
                 type="button"
                 onClick={onToggleExpand}
-                className="font-bold text-gray-900 text-left hover:text-indigo-700"
+                className="font-bold text-foreground text-left hover:text-accent"
               >
                 {brand.name}
               </button>
@@ -91,10 +91,10 @@ export default function BrandRow({
           </div>
         </td>
 
-        <td className="py-3 px-3 text-xs font-medium text-gray-700">
+        <td className="py-3 px-3 text-xs font-medium text-muted">
           {itemsLabel}
         </td>
-        <td className="py-3 px-3 text-xs text-gray-400">—</td>
+        <td className="py-3 px-3 text-xs text-faint">—</td>
         <td className="py-3 px-3">{statusBadge}</td>
         <td className="py-3 pl-3 pr-4 text-right">
           <RowActions
@@ -111,7 +111,7 @@ export default function BrandRow({
 
       {/* Mobile Stacked Card */}
       <div
-        className={`sm:hidden border-l-4 border-indigo-500 bg-white rounded-r-md border border-gray-200 p-3.5 space-y-2 shadow-sm ${
+        className={`sm:hidden border-l-4 border-accent bg-surface rounded-r-md border border-border p-3.5 space-y-2 shadow-sm ${
           brand.is_hidden ? "opacity-60" : ""
         }`}
       >
@@ -123,7 +123,7 @@ export default function BrandRow({
               aria-label={
                 isExpanded ? `Collapse ${brand.name}` : `Expand ${brand.name}`
               }
-              className="p-0.5 rounded text-gray-600"
+              className="p-0.5 rounded-sm text-muted"
             >
               {isExpanded ? (
                 <ChevronDown className="w-4 h-4" />
@@ -144,7 +144,7 @@ export default function BrandRow({
               <button
                 type="button"
                 onClick={onToggleExpand}
-                className="font-bold text-sm text-gray-900 truncate text-left"
+                className="font-bold text-sm text-foreground truncate text-left"
               >
                 {brand.name}
               </button>
@@ -162,7 +162,7 @@ export default function BrandRow({
           />
         </div>
 
-        <div className="flex items-center justify-between text-xs text-gray-600">
+        <div className="flex items-center justify-between text-xs text-muted">
           <span>{itemsLabel}</span>
           {statusBadge}
         </div>

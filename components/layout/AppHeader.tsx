@@ -2,31 +2,24 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { LogOut } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { Settings } from "lucide-react";
+import Logo from "@/components/brand/Logo";
+import SettingsModal from "@/components/common/SettingsModal";
+import ThemeToggle from "@/components/common/ThemeToggle";
+import { Button } from "@/components/ui/button";
 
 interface AppHeaderProps {
-  title?: string;
   userDisplay: string;
+  userEmail?: string;
   roleLabel?: "Admin" | "Buyer";
 }
 
 export default function AppHeader({
-  title = "Fantastic_2.O",
   userDisplay,
+  userEmail,
   roleLabel,
 }: AppHeaderProps) {
-  const router = useRouter();
-  const supabase = createClient();
-  const [loggingOut, setLoggingOut] = useState(false);
-
-  const handleLogout = async () => {
-    setLoggingOut(true);
-    await supabase.auth.signOut();
-    router.push("/login");
-    router.refresh();
-  };
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   const homeHref =
     roleLabel === "Admin"
@@ -36,40 +29,47 @@ export default function AppHeader({
       : "/";
 
   return (
-    <header className="bg-white border-b border-gray-200">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <Link
-            href={homeHref}
-            className="font-bold text-lg sm:text-xl text-indigo-600 hover:text-indigo-700 truncate"
-          >
-            {title}
-          </Link>
-          {roleLabel && (
-            <span className="hidden sm:inline-flex items-center rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700 border border-indigo-200">
-              {roleLabel}
-            </span>
-          )}
-        </div>
+    <>
+      <header className="sticky top-0 z-30 h-16 bg-surface/90 backdrop-blur-md border-b border-border">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 h-full flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Link
+              href={homeHref}
+              className="inline-flex items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
+            >
+              <Logo variant="full" />
+            </Link>
+            {roleLabel && (
+              <span className="inline-flex items-center rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-semibold text-accent border border-border flex-shrink-0">
+                {roleLabel}
+              </span>
+            )}
+          </div>
 
-        <div className="flex items-center gap-3 min-w-0">
-          <span
-            className="text-xs sm:text-sm text-gray-600 truncate max-w-[140px] sm:max-w-xs"
-            title={userDisplay}
-          >
-            {userDisplay}
-          </span>
-          <button
-            type="button"
-            onClick={handleLogout}
-            disabled={loggingOut}
-            className="inline-flex items-center px-3 py-1.5 rounded-md border border-gray-300 bg-white text-xs sm:text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1 disabled:opacity-50 flex-shrink-0"
-          >
-            <LogOut className="w-4 h-4 mr-1.5" />
-            {loggingOut ? "Signing out..." : "Logout"}
-          </button>
+          <div className="flex items-center gap-2 sm:gap-2.5 flex-shrink-0">
+            <ThemeToggle />
+
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => setSettingsOpen(true)}
+              aria-label="Open settings"
+              title="Settings (Account, Themes & Font size)"
+              className="h-9 px-3"
+            >
+              <Settings className="w-4 h-4" />
+              <span className="hidden sm:inline">Settings</span>
+            </Button>
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
+
+      <SettingsModal
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        userDisplay={userDisplay}
+        userEmail={userEmail}
+      />
+    </>
   );
 }

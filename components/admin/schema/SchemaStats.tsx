@@ -1,3 +1,4 @@
+import { StatCard } from "@/components/ui/data-table";
 import type { SchemaBrandNode } from "@/lib/queries/admin";
 
 interface SchemaStatsProps {
@@ -25,27 +26,23 @@ export default function SchemaStats({ brands }: SchemaStatsProps) {
     }
   }
 
-  const stats = [
-    { label: "Brands", value: brands.length, tone: "text-gray-900" },
-    { label: "Products", value: productCount, tone: "text-gray-900" },
-    { label: "ASINs", value: asinCount, tone: "text-gray-900" },
-    { label: "Hidden items", value: hiddenCount, tone: "text-amber-700" },
-    { label: "Full ASINs", value: fullCount, tone: "text-red-600" },
-  ];
-
   return (
     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-      {stats.map((stat) => (
-        <div
-          key={stat.label}
-          className="bg-white rounded-lg border border-gray-200 shadow-sm px-4 py-3"
-        >
-          <p className="text-xs font-medium text-gray-500">{stat.label}</p>
-          <p className={`text-2xl font-bold mt-0.5 ${stat.tone}`}>
-            {stat.value}
-          </p>
-        </div>
-      ))}
+      <StatCard label="Brands" value={brands.length} hint="Active catalog" />
+      <StatCard label="Products" value={productCount} hint="Across all brands" />
+      <StatCard label="ASINs" value={asinCount} hint="Tracked slots" />
+      <StatCard
+        label="Hidden items"
+        value={hiddenCount}
+        tone="warning"
+        hint="Excluded from buyers"
+      />
+      <StatCard
+        label="Full ASINs"
+        value={fullCount}
+        tone="danger"
+        hint="Reached slot limit"
+      />
     </div>
   );
 }

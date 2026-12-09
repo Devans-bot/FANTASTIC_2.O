@@ -430,6 +430,94 @@ export async function fetchAdminOrders(
   return { data: mapped, error: null };
 }
 
+export async function fetchOrdersByAsinOrderId(
+  supabase: SupabaseClient,
+  asinOrderId: string
+): Promise<{ data: AdminOrderItem[]; error: string | null }> {
+  const baseColumns =
+    "id, buyer_id, profile_name, order_amount, contact_number, order_link, order_id_screenshot_path, status, submitted_at, approved_at, completed_at, asin_orders(asin), brands(name), product_ordered:products!product_ordered_id(name), product_wanted:products!product_wanted_id(name), platform:form_options!platform_id(label), deal_type:form_options!deal_type_id(label), manager:form_options!manager_id(label)";
+  const phase2Columns =
+    "delivered_screenshot_path, live_review_screenshot_path, live_review_link, seller_feedback_screenshot_path, phase2_submitted_at";
+
+  let { data, error } = await supabase
+    .from("orders")
+    .select(`${baseColumns}, ${phase2Columns}`)
+    .eq("asin_order_id", asinOrderId)
+    .order("submitted_at", { ascending: false });
+
+  if (error?.code === "42703") {
+    const fallbackRes = await supabase
+      .from("orders")
+      .select(baseColumns)
+      .eq("asin_order_id", asinOrderId)
+      .order("submitted_at", { ascending: false });
+    data = fallbackRes.data as any;
+    error = fallbackRes.error;
+  }
+
+  if (error) {
+    return { data: [], error: error.message };
+  }
+
+  const rows = (data ?? []) as any[];
+  const buyerIds = Array.from(
+    new Set(rows.map((r) => r.buyer_id).filter(Boolean))
+  );
+
+  const profileMap = new Map<
+    string,
+    { full_name: string | null; email: string | null }
+  >();
+
+  if (buyerIds.length > 0) {
+    const { data: profiles } = await supabase
+      .from("profiles")
+      .select("id, full_name, email")
+      .in("id", buyerIds);
+
+    for (const p of (profiles ?? []) as any[]) {
+      profileMap.set(p.id, {
+        full_name: p.full_name ?? null,
+        email: p.email ?? null,
+      });
+    }
+  }
+
+  const mapped: AdminOrderItem[] = rows.map((row) => {
+    const profile = profileMap.get(row.buyer_id);
+    return {
+      id: row.id,
+      buyer_id: row.buyer_id,
+      buyer_name: profile?.full_name ?? null,
+      buyer_email: profile?.email ?? null,
+      profile_name: row.profile_name,
+      order_amount: Number(row.order_amount ?? 0),
+      contact_number: row.contact_number,
+      order_link: row.order_link,
+      order_id_screenshot_path: row.order_id_screenshot_path,
+      delivered_screenshot_path: row.delivered_screenshot_path ?? null,
+      live_review_screenshot_path: row.live_review_screenshot_path ?? null,
+      live_review_link: row.live_review_link ?? null,
+      seller_feedback_screenshot_path:
+        row.seller_feedback_screenshot_path ?? null,
+      phase2_submitted_at: row.phase2_submitted_at ?? null,
+      status: row.status,
+      submitted_at: row.submitted_at,
+      approved_at: row.approved_at ?? null,
+      completed_at: row.completed_at ?? null,
+      asin: row.asin_orders?.asin ?? "—",
+      brand_name: row.brands?.name ?? "—",
+      product_ordered_name: row.product_ordered?.name ?? "—",
+      product_wanted_name: row.product_wanted?.name ?? "—",
+      platform_label: row.platform?.label ?? "—",
+      deal_type_label: row.deal_type?.label ?? "—",
+      manager_label: row.manager?.label ?? "—",
+    };
+  });
+
+  return { data: mapped, error: null };
+}
+
 export async function getAdminOrderScreenshotUrl(
   supabase: SupabaseClient,
   path: string

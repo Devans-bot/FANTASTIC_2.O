@@ -2,8 +2,13 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { AlertCircle } from "lucide-react";
+import Logo from "@/components/brand/Logo";
+import ThemeToggle from "@/components/common/ThemeToggle";
+import { Button } from "@/components/ui/button";
+import { FormField } from "@/components/ui/form-field";
+import { Input } from "@/components/ui/input";
 import { createClient } from "@/lib/supabase/client";
-import { AlertCircle, Loader2 } from "lucide-react";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -47,21 +52,28 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-gray-50 px-4 py-12">
-      <div className="w-full max-w-md bg-white rounded-xl shadow-sm border border-gray-200 p-6 sm:p-8 space-y-6">
-        <div className="text-center space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight text-gray-900">
-            Fantastic_2.O
-          </h1>
-          <p className="text-sm text-gray-600">
-            Sign in to your account to continue
-          </p>
+    <main className="min-h-screen flex items-center justify-center bg-background px-4 py-12 relative">
+      <div className="absolute top-4 right-4">
+        <ThemeToggle />
+      </div>
+
+      <div className="w-full max-w-[400px] bg-surface rounded-lg shadow-sm border border-border p-8 space-y-6">
+        <div className="space-y-3 text-center">
+          <div className="flex justify-center">
+            <Logo variant="full" />
+          </div>
+          <div className="space-y-1">
+            <h1 className="text-[24px] font-semibold tracking-tight text-foreground">
+              Welcome back
+            </h1>
+            <p className="text-sm text-muted">Sign in to continue</p>
+          </div>
         </div>
 
         {error && (
           <div
             role="alert"
-            className="flex items-start gap-2 rounded-md bg-red-50 border border-red-200 px-3.5 py-2.5 text-sm text-red-700"
+            className="flex items-start gap-2 rounded-md bg-danger-soft border border-danger/30 px-3.5 py-2.5 text-sm text-danger"
           >
             <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
             <span>{error}</span>
@@ -69,14 +81,8 @@ export default function LoginPage() {
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label
-              htmlFor="email"
-              className="block text-sm font-medium text-gray-700"
-            >
-              Email
-            </label>
-            <input
+          <FormField id="email" label="Email" required>
+            <Input
               id="email"
               type="email"
               autoComplete="email"
@@ -84,18 +90,11 @@ export default function LoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
             />
-          </div>
+          </FormField>
 
-          <div>
-            <label
-              htmlFor="password"
-              className="block text-sm font-medium text-gray-700"
-            >
-              Password
-            </label>
-            <input
+          <FormField id="password" label="Password" required>
+            <Input
               id="password"
               type="password"
               autoComplete="current-password"
@@ -103,18 +102,17 @@ export default function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Enter your password"
-              className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
             />
-          </div>
+          </FormField>
 
-          <button
+          <Button
             type="submit"
-            disabled={loading}
-            className="w-full inline-flex items-center justify-center rounded-md bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-60"
+            variant="primary"
+            loading={loading}
+            className="w-full"
           >
-            {loading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
             {loading ? "Signing in..." : "Sign in"}
-          </button>
+          </Button>
         </form>
       </div>
     </main>
