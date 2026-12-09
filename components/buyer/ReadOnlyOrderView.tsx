@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   AlertCircle,
@@ -39,6 +39,10 @@ export default function ReadOnlyOrderView({
   const supabase = createClient();
 
   const [order, setOrder] = useState<BuyerOrderDetail>(initialOrder);
+
+  useEffect(() => {
+    setOrder(initialOrder);
+  }, [initialOrder]);
   const [phase, setPhase] = useState<1 | 2>(
     initialOrder.status === "approved" && !initialOrder.phase2_submitted_at
       ? 2

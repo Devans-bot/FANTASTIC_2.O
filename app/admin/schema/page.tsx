@@ -3,21 +3,21 @@ import { redirect } from "next/navigation";
 import { AlertCircle, ArrowLeft } from "lucide-react";
 import SchemaManager from "@/components/admin/schema/SchemaManager";
 import { fetchSchemaHierarchy } from "@/lib/queries/admin";
+import { getAuthContext } from "@/lib/supabase/auth";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminSchemaPage() {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const [auth, { data: brands, error }] = await Promise.all([
+    getAuthContext(),
+    fetchSchemaHierarchy(supabase),
+  ]);
 
-  if (!user) {
+  if (!auth) {
     redirect("/login");
   }
-
-  const { data: brands, error } = await fetchSchemaHierarchy(supabase);
 
   return (
     <div className="space-y-4">
@@ -39,7 +39,7 @@ export default async function AdminSchemaPage() {
           <span>Failed to load schema from database: {error}</span>
         </div>
       ) : (
-        <SchemaManager initialBrands={brands} currentUserId={user.id} />
+        <SchemaManager initialBrands={brands} currentUserId={auth.userId} />
       )}
     </div>
   );

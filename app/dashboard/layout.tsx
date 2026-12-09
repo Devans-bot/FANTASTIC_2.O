@@ -1,42 +1,31 @@
 import { redirect } from "next/navigation";
+import BuyerRealtimeSync from "@/components/buyer/BuyerRealtimeSync";
 import AppHeader from "@/components/layout/AppHeader";
-import { createClient } from "@/lib/supabase/server";
+import { getAuthContext } from "@/lib/supabase/auth";
 
 export default async function BuyerDashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const auth = await getAuthContext();
 
-  if (!user) {
+  if (!auth) {
     redirect("/login");
   }
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("full_name, email, role")
-    .eq("id", user.id)
-    .maybeSingle();
-
-  if (profile?.role === "admin") {
+  if (auth.role === "admin") {
     redirect("/admin/orders");
   }
-
-  const userDisplay =
-    profile?.full_name?.trim() || profile?.email || user.email || "Buyer";
-  const userEmail = profile?.email || user.email || "";
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <AppHeader
-        userDisplay={userDisplay}
-        userEmail={userEmail}
+        userDisplay={auth.userDisplay}
+        userEmail={auth.email}
         roleLabel="Buyer"
       />
+      <BuyerRealtimeSync userId={auth.userId} />
       <main className="flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-6 py-4 sm:py-6">
         {children}
       </main>

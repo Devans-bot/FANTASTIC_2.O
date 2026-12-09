@@ -4,21 +4,21 @@ import { AlertCircle, ArrowLeft } from "lucide-react";
 import SubmissionOrderForm from "@/components/admin/v22/SubmissionOrderForm";
 import PageHeader from "@/components/layout/PageHeader";
 import { fetchSchemaHierarchy } from "@/lib/queries/admin";
+import { getAuthContext } from "@/lib/supabase/auth";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
 export default async function NewAsinOrderPage() {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const [auth, { data: brands, error }] = await Promise.all([
+    getAuthContext(),
+    fetchSchemaHierarchy(supabase),
+  ]);
 
-  if (!user) {
+  if (!auth) {
     redirect("/login");
   }
-
-  const { data: brands, error } = await fetchSchemaHierarchy(supabase);
 
   return (
     <div className="max-w-2xl mx-auto space-y-6">
@@ -53,7 +53,7 @@ export default async function NewAsinOrderPage() {
       ) : (
         <SubmissionOrderForm
           initialBrands={brands}
-          currentUserId={user.id}
+          currentUserId={auth.userId}
         />
       )}
     </div>

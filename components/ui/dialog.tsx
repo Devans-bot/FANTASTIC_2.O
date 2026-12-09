@@ -24,6 +24,11 @@ export function Dialog({
   children,
 }: DialogProps) {
   const panelRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     if (!open) return;
@@ -31,10 +36,9 @@ export function Dialog({
     const previouslyFocused = document.activeElement as HTMLElement | null;
     const panel = panelRef.current;
 
-    // Focus first focusable element inside dialog
     if (panel) {
       const focusables = panel.querySelectorAll<HTMLElement>(
-        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
       );
       if (focusables.length > 0) {
         focusables[0].focus();
@@ -46,7 +50,7 @@ export function Dialog({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" && !disableEscape) {
         e.stopPropagation();
-        onClose();
+        onCloseRef.current();
         return;
       }
 
@@ -78,7 +82,7 @@ export function Dialog({
         previouslyFocused.focus();
       }
     };
-  }, [open, disableEscape, onClose]);
+  }, [open, disableEscape]);
 
   if (!open) return null;
 
@@ -89,7 +93,7 @@ export function Dialog({
       aria-labelledby={labelledBy}
       aria-label={ariaLabel}
       onClick={() => {
-        if (!disableEscape) onClose();
+        if (!disableEscape) onCloseRef.current();
       }}
       style={{ backgroundColor: "rgba(20, 19, 17, 0.5)" }}
       className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto backdrop-blur-[1px]"

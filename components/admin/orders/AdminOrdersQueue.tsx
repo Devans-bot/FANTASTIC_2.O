@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Download, Eye, Search } from "lucide-react";
 import OrderReviewModal from "@/components/admin/orders/OrderReviewModal";
 import EmptyState from "@/components/common/EmptyState";
@@ -42,6 +42,10 @@ export default function AdminOrdersQueue({
   removeOnComplete = false,
 }: AdminOrdersQueueProps) {
   const [orders, setOrders] = useState<AdminOrderItem[]>(initialOrders);
+
+  useEffect(() => {
+    setOrders(initialOrders);
+  }, [initialOrders]);
   const [search, setSearch] = useState("");
   const [brandFilter, setBrandFilter] = useState("");
   const [productFilter, setProductFilter] = useState("");

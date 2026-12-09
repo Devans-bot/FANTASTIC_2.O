@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Logo from "@/components/brand/Logo";
-import { Button } from "@/components/ui/button";
+import { buttonClasses } from "@/components/ui/button";
 
 export default function NotFoundPage() {
   return (
@@ -22,8 +22,8 @@ export default function NotFoundPage() {
           </p>
         </div>
         <div className="pt-1">
-          <Link href="/">
-            <Button variant="primary">Return home</Button>
+          <Link href="/" className={buttonClasses({ variant: "primary" })}>
+            Return home
           </Link>
         </div>
       </div>

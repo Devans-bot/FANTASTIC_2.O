@@ -3,7 +3,7 @@ import Link from "next/link";
 import { AlertCircle, Plus } from "lucide-react";
 import FilterBar from "@/components/admin/FilterBar";
 import PageHeader from "@/components/layout/PageHeader";
-import { Button } from "@/components/ui/button";
+import { buttonClasses } from "@/components/ui/button";
 import { TableSkeleton } from "@/components/ui/data-table";
 import {
   fetchAsinOrders,
@@ -35,16 +35,24 @@ export default async function AdminOrdersPage() {
         subtitle="Manage active ASIN order targets and submission limits."
         actions={
           <div className="flex flex-col sm:items-end gap-2 w-full sm:w-auto">
-            <Link href="/admin/orders/new" className="w-full sm:w-auto">
-              <Button variant="primary" className="w-full sm:w-auto">
-                <Plus className="w-4 h-4" />
-                New Submission Order
-              </Button>
+            <Link
+              href="/admin/orders/new"
+              className={buttonClasses({
+                variant: "primary",
+                className: "w-full sm:w-auto",
+              })}
+            >
+              <Plus className="w-4 h-4" />
+              New Submission Order
             </Link>
-            <Link href="/admin/schema" className="w-full sm:w-auto">
-              <Button variant="secondary" className="w-full sm:w-auto">
-                Article Schema Management
-              </Button>
+            <Link
+              href="/admin/schema"
+              className={buttonClasses({
+                variant: "secondary",
+                className: "w-full sm:w-auto",
+              })}
+            >
+              Article Schema Management
             </Link>
           </div>
         }

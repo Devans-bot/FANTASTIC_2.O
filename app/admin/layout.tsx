@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import AdminRealtimeSync from "@/components/admin/orders/AdminRealtimeSync";
 import AppHeader from "@/components/layout/AppHeader";
 import TabNav, { type TabItem } from "@/components/layout/TabNav";
-import { createClient } from "@/lib/supabase/server";
+import { getAuthContext } from "@/lib/supabase/auth";
 
 const ADMIN_TABS: TabItem[] = [
   {
@@ -32,34 +32,21 @@ export default async function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const auth = await getAuthContext();
 
-  if (!user) {
+  if (!auth) {
     redirect("/login");
   }
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("full_name, email, role")
-    .eq("id", user.id)
-    .maybeSingle();
-
-  if (profile?.role !== "admin") {
+  if (auth.role !== "admin") {
     redirect("/dashboard");
   }
-
-  const userDisplay =
-    profile?.full_name?.trim() || profile?.email || user.email || "Admin";
-  const userEmail = profile?.email || user.email || "";
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <AppHeader
-        userDisplay={userDisplay}
-        userEmail={userEmail}
+        userDisplay={auth.userDisplay}
+        userEmail={auth.email}
         roleLabel="Admin"
       />
       <TabNav tabs={ADMIN_TABS} />

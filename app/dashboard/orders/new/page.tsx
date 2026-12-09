@@ -4,27 +4,25 @@ import { AlertCircle, ArrowLeft } from "lucide-react";
 import OrderForm from "@/components/buyer/OrderForm";
 import PageHeader from "@/components/layout/PageHeader";
 import { getBrands, getFormOptions } from "@/lib/queries/buyer";
+import { getAuthContext } from "@/lib/supabase/auth";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
 export default async function NewBuyerOrderPage() {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    redirect("/login");
-  }
-
-  const [brandsRes, platformsRes, dealTypesRes, managersRes] =
+  const [auth, brandsRes, platformsRes, dealTypesRes, managersRes] =
     await Promise.all([
+      getAuthContext(),
       getBrands(supabase),
       getFormOptions(supabase, "platform"),
       getFormOptions(supabase, "deal_type"),
       getFormOptions(supabase, "manager"),
     ]);
+
+  if (!auth) {
+    redirect("/login");
+  }
 
   const error =
     brandsRes.error ||
@@ -57,7 +55,7 @@ export default async function NewBuyerOrderPage() {
         </div>
       ) : (
         <OrderForm
-          userId={user.id}
+          userId={auth.userId}
           brands={brandsRes.data}
           platforms={platformsRes.data}
           dealTypes={dealTypesRes.data}

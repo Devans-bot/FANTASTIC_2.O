@@ -11,6 +11,7 @@ interface ConfirmDialogProps {
   warning?: string;
   confirmLabel?: string;
   confirmVariant?: "danger" | "primary";
+  loading?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -22,6 +23,7 @@ export default function ConfirmDialog({
   warning,
   confirmLabel = "Confirm",
   confirmVariant = "danger",
+  loading = false,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
@@ -29,6 +31,7 @@ export default function ConfirmDialog({
     <Dialog
       open={open}
       onClose={onCancel}
+      disableEscape={loading}
       labelledBy="schema-confirm-title"
       className="p-6 space-y-4"
     >
@@ -61,6 +64,7 @@ export default function ConfirmDialog({
       <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2">
         <Button
           variant="secondary"
+          disabled={loading}
           onClick={onCancel}
           className="w-full sm:w-auto"
         >
@@ -68,6 +72,7 @@ export default function ConfirmDialog({
         </Button>
         <Button
           variant={confirmVariant === "danger" ? "destructive" : "primary"}
+          loading={loading}
           onClick={onConfirm}
           className="w-full sm:w-auto"
         >

@@ -1,11 +1,10 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { AlertCircle, Plus } from "lucide-react";
-import BuyerRealtimeSync from "@/components/buyer/BuyerRealtimeSync";
 import MessageBox from "@/components/buyer/MessageBox";
 import OrderTabs from "@/components/buyer/OrderTabs";
 import PageHeader from "@/components/layout/PageHeader";
-import { Button } from "@/components/ui/button";
+import { buttonClasses } from "@/components/ui/button";
 import { TableSkeleton } from "@/components/ui/data-table";
 import { getMyOrders } from "@/lib/queries/buyer";
 import { createClient } from "@/lib/supabase/server";
@@ -14,26 +13,24 @@ export const dynamic = "force-dynamic";
 
 export default async function BuyerDashboardPage() {
   const supabase = await createClient();
-  const [
-    {
-      data: { user },
-    },
-    { data: orders, error },
-  ] = await Promise.all([supabase.auth.getUser(), getMyOrders(supabase)]);
+  const { data: orders, error } = await getMyOrders(supabase);
 
   return (
     <div className="space-y-6">
-      {user && <BuyerRealtimeSync userId={user.id} />}
 
       <PageHeader
         title="Your orders"
         subtitle="Track your ASIN order submissions and status."
         actions={
-          <Link href="/dashboard/orders/new" className="w-full sm:w-auto">
-            <Button variant="primary" className="w-full sm:w-auto">
-              <Plus className="w-4 h-4" />
-              Create New Order
-            </Button>
+          <Link
+            href="/dashboard/orders/new"
+            className={buttonClasses({
+              variant: "primary",
+              className: "w-full sm:w-auto",
+            })}
+          >
+            <Plus className="w-4 h-4" />
+            Create New Order
           </Link>
         }
       />

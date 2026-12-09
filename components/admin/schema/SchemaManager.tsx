@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AlertCircle, RefreshCw, X } from "lucide-react";
 import ConfirmDialog from "@/components/admin/schema/ConfirmDialog";
 import BuyerOptionsPreview from "@/components/admin/schema/BuyerOptionsPreview";
@@ -52,6 +52,10 @@ export default function SchemaManager({
   const supabase = createClient();
 
   const [brands, setBrands] = useState<SchemaBrandNode[]>(initialBrands);
+
+  useEffect(() => {
+    setBrands(initialBrands);
+  }, [initialBrands]);
   const [expandedBrands, setExpandedBrands] = useState<Set<string>>(
     () => new Set(initialBrands.map((b) => b.id))
   );
@@ -80,6 +84,7 @@ export default function SchemaManager({
   );
 
   const [refreshing, setRefreshing] = useState(false);
+  const [mutating, setMutating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -528,65 +533,70 @@ export default function SchemaManager({
   };
 
   const handleExecuteConfirm = async () => {
-    if (!pendingConfirm) return;
+    if (!pendingConfirm || mutating) return;
+    setMutating(true);
     setError(null);
 
-    if (pendingConfirm.kind === "delete-brand") {
-      const targetId = pendingConfirm.brand.id;
-      const { error: err } = await deleteBrand(supabase, targetId);
-      setPendingConfirm(null);
-      if (err) {
-        setError(err);
+    try {
+      if (pendingConfirm.kind === "delete-brand") {
+        const targetId = pendingConfirm.brand.id;
+        const { error: err } = await deleteBrand(supabase, targetId);
+        setPendingConfirm(null);
+        if (err) {
+          setError(err);
+          return;
+        }
+        setBrands((prev) => prev.filter((b) => b.id !== targetId));
+        if (brandFilter === targetId) setBrandFilter("");
+        showToast("Deleted");
         return;
       }
-      setBrands((prev) => prev.filter((b) => b.id !== targetId));
-      if (brandFilter === targetId) setBrandFilter("");
-      showToast("Deleted");
-      return;
-    }
 
-    if (pendingConfirm.kind === "delete-product") {
-      const { brand, product } = pendingConfirm;
-      const { error: err } = await deleteProduct(supabase, product.id);
-      setPendingConfirm(null);
-      if (err) {
-        setError(err);
+      if (pendingConfirm.kind === "delete-product") {
+        const { brand, product } = pendingConfirm;
+        const { error: err } = await deleteProduct(supabase, product.id);
+        setPendingConfirm(null);
+        if (err) {
+          setError(err);
+          return;
+        }
+        setBrands((prev) =>
+          prev.map((b) =>
+            b.id === brand.id
+              ? { ...b, products: b.products.filter((p) => p.id !== product.id) }
+              : b
+          )
+        );
+        showToast("Deleted");
         return;
       }
-      setBrands((prev) =>
-        prev.map((b) =>
-          b.id === brand.id
-            ? { ...b, products: b.products.filter((p) => p.id !== product.id) }
-            : b
-        )
-      );
-      showToast("Deleted");
-      return;
-    }
 
-    if (pendingConfirm.kind === "delete-asin") {
-      const { brand, product, asin } = pendingConfirm;
-      const { error: err } = await deleteAsinOrder(supabase, asin.id);
-      setPendingConfirm(null);
-      if (err) {
-        setError(err);
-        return;
+      if (pendingConfirm.kind === "delete-asin") {
+        const { brand, product, asin } = pendingConfirm;
+        const { error: err } = await deleteAsinOrder(supabase, asin.id);
+        setPendingConfirm(null);
+        if (err) {
+          setError(err);
+          return;
+        }
+        setBrands((prev) =>
+          prev.map((b) =>
+            b.id === brand.id
+              ? {
+                  ...b,
+                  products: b.products.map((p) =>
+                    p.id === product.id
+                      ? { ...p, asins: p.asins.filter((a) => a.id !== asin.id) }
+                      : p
+                  ),
+                }
+              : b
+          )
+        );
+        showToast("Deleted");
       }
-      setBrands((prev) =>
-        prev.map((b) =>
-          b.id === brand.id
-            ? {
-                ...b,
-                products: b.products.map((p) =>
-                  p.id === product.id
-                    ? { ...p, asins: p.asins.filter((a) => a.id !== asin.id) }
-                    : p
-                ),
-              }
-            : b
-        )
-      );
-      showToast("Deleted");
+    } finally {
+      setMutating(false);
     }
   };
 
@@ -763,8 +773,11 @@ export default function SchemaManager({
           warning={confirmProps.warning}
           confirmLabel={confirmProps.confirmLabel}
           confirmVariant={confirmProps.confirmVariant}
+          loading={mutating}
           onConfirm={handleExecuteConfirm}
-          onCancel={() => setPendingConfirm(null)}
+          onCancel={() => {
+            if (!mutating) setPendingConfirm(null);
+          }}
         />
       )}
     </div>
