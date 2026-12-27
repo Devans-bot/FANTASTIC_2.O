@@ -21,6 +21,9 @@ interface FilterBarProps {
   products: Product[];
   emptyTitle?: string;
   emptyDescription?: string;
+  basePath?: "/admin" | "/employee";
+  hideBuyerContact?: boolean;
+  approvedPhase1AsinIds?: string[];
 }
 
 export default function FilterBar({
@@ -28,13 +31,17 @@ export default function FilterBar({
   brands,
   products,
   emptyTitle = "No ASIN orders found",
-  emptyDescription = "Try clearing your search/filters or create a new submission order.",
+  emptyDescription = "Try clearing your search/filters or create a new order limit.",
+  basePath = "/admin",
+  hideBuyerContact = false,
+  approvedPhase1AsinIds,
 }: FilterBarProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [asinSearch, setAsinSearch] = useState("");
   const [selectedBrandId, setSelectedBrandId] = useState("");
   const [selectedProductId, setSelectedProductId] = useState("");
+  const [onlyApprovedPhase1, setOnlyApprovedPhase1] = useState(false);
   const [selectedOrder, setSelectedOrder] =
     useState<AsinOrderWithRelations | null>(null);
   const [showToast, setShowToast] = useState(
@@ -46,16 +53,26 @@ export default function FilterBar({
       setShowToast(true);
       const timer = setTimeout(() => {
         setShowToast(false);
-        router.replace("/admin/orders");
+        router.replace(`${basePath}/orders`);
       }, 4000);
       return () => clearTimeout(timer);
     }
-  }, [searchParams, router]);
+  }, [searchParams, router, basePath]);
 
   const productsForBrand = useMemo(() => {
     if (!selectedBrandId) return [];
     return products.filter((p) => p.brand_id === selectedBrandId);
   }, [products, selectedBrandId]);
+
+  const approvedPhase1Set = useMemo(
+    () => new Set(approvedPhase1AsinIds ?? []),
+    [approvedPhase1AsinIds]
+  );
+
+  const approvedPhase1MatchCount = useMemo(
+    () => orders.filter((o) => approvedPhase1Set.has(o.id)).length,
+    [orders, approvedPhase1Set]
+  );
 
   const filteredOrders = useMemo(() => {
     const q = asinSearch.trim().toLowerCase();
@@ -65,6 +82,9 @@ export default function FilterBar({
         const brandId = order.products?.brands?.id;
         const productId = order.products?.id;
 
+        if (onlyApprovedPhase1 && !approvedPhase1Set.has(order.id)) {
+          return false;
+        }
         if (q && !order.asin.toLowerCase().includes(q)) {
           return false;
         }
@@ -76,7 +96,14 @@ export default function FilterBar({
         }
         return true;
       });
-  }, [orders, asinSearch, selectedBrandId, selectedProductId]);
+  }, [
+    orders,
+    asinSearch,
+    selectedBrandId,
+    selectedProductId,
+    onlyApprovedPhase1,
+    approvedPhase1Set,
+  ]);
 
   const handleBrandChange = (brandId: string) => {
     setSelectedBrandId(brandId);
@@ -116,11 +143,11 @@ export default function FilterBar({
   return (
     <div className="space-y-6">
       <Toast
-        message={showToast ? "Submission order created successfully." : null}
+        message={showToast ? "Order limit created successfully." : null}
         tone="success"
         onDismiss={() => {
           setShowToast(false);
-          router.replace("/admin/orders");
+          router.replace(`${basePath}/orders`);
         }}
       />
 
@@ -190,12 +217,22 @@ export default function FilterBar({
           </Select>
         </div>
 
-        <div className="flex justify-end">
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {approvedPhase1AsinIds !== undefined && (
+            <Button
+              type="button"
+              variant={onlyApprovedPhase1 ? "primary" : "secondary"}
+              onClick={() => setOnlyApprovedPhase1((prev) => !prev)}
+              className="w-full sm:w-auto h-11 whitespace-nowrap"
+            >
+              Approved Phase 1 ({approvedPhase1MatchCount})
+            </Button>
+          )}
           <Button
             variant="ghost"
             disabled={filteredOrders.length === 0}
             onClick={handleExportCsv}
-            className="w-full lg:w-auto h-11 border border-border"
+            className="w-full sm:w-auto h-11 border border-border"
           >
             <Download className="w-4 h-4" />
             Export CSV
@@ -366,6 +403,7 @@ export default function FilterBar({
       <AsinOrderDetailModal
         asinOrder={selectedOrder}
         onClose={() => setSelectedOrder(null)}
+        hideBuyerContact={hideBuyerContact}
       />
     </div>
   );

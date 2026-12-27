@@ -21,5 +21,9 @@ export default async function HomePage() {
     redirect("/admin/orders");
   }
 
+  if (profile?.role === "employee") {
+    redirect("/employee/orders");
+  }
+
   redirect("/dashboard");
 }

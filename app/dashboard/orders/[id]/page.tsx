@@ -13,12 +13,23 @@ export const dynamic = "force-dynamic";
 function getStatusVariant(status: OrderStatus) {
   if (status === "completed") return "success" as const;
   if (status === "approved") return "info" as const;
+  if (status === "rejected") return "destructive" as const;
   return "warning" as const;
 }
 
-function getStatusLabel(status: OrderStatus) {
+function getStatusLabel(
+  status: OrderStatus,
+  rejectedPhase?: 1 | 2 | null
+) {
   if (status === "approved") return "Approved Phase 1";
   if (status === "completed") return "Completed";
+  if (status === "rejected") {
+    return rejectedPhase === 2
+      ? "Phase 2 Rejected"
+      : rejectedPhase === 1
+        ? "Phase 1 Rejected"
+        : "Rejected";
+  }
   return "Pending";
 }
 
@@ -83,10 +94,34 @@ export default async function BuyerOrderDetailPage({
         </div>
 
         <StatusBadge
-          label={getStatusLabel(order.status)}
+          label={getStatusLabel(order.status, order.rejected_phase)}
           variant={getStatusVariant(order.status)}
         />
       </div>
+
+      {order.status === "rejected" && (
+        <div
+          role="alert"
+          className="flex items-start gap-3 rounded-lg bg-danger-soft border border-danger/30 p-4 text-sm text-danger"
+        >
+          <AlertCircle className="w-5 h-5 mt-0.5 flex-shrink-0" />
+          <div className="space-y-1">
+            <p className="font-semibold">
+              This order was rejected
+              {order.rejected_phase
+                ? ` during Phase ${order.rejected_phase} review`
+                : ""}
+              .
+            </p>
+            {order.rejection_note && (
+              <p className="text-danger/90 whitespace-pre-wrap">
+                <span className="font-semibold">Note from reviewer: </span>
+                {order.rejection_note}
+              </p>
+            )}
+          </div>
+        </div>
+      )}
 
       <ReadOnlyOrderView order={order} />
     </div>

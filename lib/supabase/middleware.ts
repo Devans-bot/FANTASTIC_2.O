@@ -4,7 +4,26 @@ import type { UserRole } from "@/types/db";
 
 const ROLE_COOKIE = "f2o_role_cache";
 
+function getHomePath(role: UserRole): string {
+  if (role === "admin") return "/admin/orders";
+  if (role === "employee") return "/employee/orders";
+  return "/dashboard";
+}
+
+function normalizeRole(raw: unknown): UserRole {
+  if (raw === "admin") return "admin";
+  if (raw === "employee") return "employee";
+  return "buyer";
+}
+
 export async function updateSession(request: NextRequest) {
+  const pathname = request.nextUrl.pathname;
+
+  // API routes handle their own auth/cron authorization and should never be HTML-redirected
+  if (pathname.startsWith("/api/")) {
+    return NextResponse.next({ request });
+  }
+
   let supabaseResponse = NextResponse.next({
     request,
   });
@@ -38,8 +57,6 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const pathname = request.nextUrl.pathname;
-
   if (!user) {
     if (request.cookies.get(ROLE_COOKIE)) {
       supabaseResponse.cookies.delete(ROLE_COOKIE);
@@ -59,7 +76,9 @@ export async function updateSession(request: NextRequest) {
     const [cachedUid, cachedRole] = cached.split(":");
     if (
       cachedUid === user.id &&
-      (cachedRole === "admin" || cachedRole === "buyer")
+      (cachedRole === "admin" ||
+        cachedRole === "employee" ||
+        cachedRole === "buyer")
     ) {
       role = cachedRole;
     }
@@ -72,7 +91,7 @@ export async function updateSession(request: NextRequest) {
       .eq("id", user.id)
       .maybeSingle();
 
-    role = profile?.role === "admin" ? "admin" : "buyer";
+    role = normalizeRole(profile?.role);
     supabaseResponse.cookies.set(ROLE_COOKIE, `${user.id}:${role}`, {
       httpOnly: true,
       sameSite: "lax",
@@ -81,7 +100,7 @@ export async function updateSession(request: NextRequest) {
     });
   }
 
-  const homePath = role === "admin" ? "/admin/orders" : "/dashboard";
+  const homePath = getHomePath(role);
 
   if (pathname === "/login" || pathname === "/") {
     const url = request.nextUrl.clone();
@@ -91,13 +110,19 @@ export async function updateSession(request: NextRequest) {
 
   if (pathname.startsWith("/admin") && role !== "admin") {
     const url = request.nextUrl.clone();
-    url.pathname = "/dashboard";
+    url.pathname = homePath;
     return NextResponse.redirect(url);
   }
 
-  if (pathname.startsWith("/dashboard") && role === "admin") {
+  if (pathname.startsWith("/employee") && role !== "employee") {
     const url = request.nextUrl.clone();
-    url.pathname = "/admin/orders";
+    url.pathname = homePath;
+    return NextResponse.redirect(url);
+  }
+
+  if (pathname.startsWith("/dashboard") && role !== "buyer") {
+    const url = request.nextUrl.clone();
+    url.pathname = homePath;
     return NextResponse.redirect(url);
   }
 

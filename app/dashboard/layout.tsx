@@ -18,6 +18,10 @@ export default async function BuyerDashboardLayout({
     redirect("/admin/orders");
   }
 
+  if (auth.role === "employee") {
+    redirect("/employee/orders");
+  }
+
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <AppHeader

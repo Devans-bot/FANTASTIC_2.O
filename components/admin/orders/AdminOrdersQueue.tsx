@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Download, Eye, Search } from "lucide-react";
 import OrderReviewModal from "@/components/admin/orders/OrderReviewModal";
 import EmptyState from "@/components/common/EmptyState";
@@ -21,13 +22,42 @@ interface AdminOrdersQueueProps {
   showStatusFilter?: boolean;
   removeOnApprove?: boolean;
   removeOnComplete?: boolean;
+  hideBuyerContact?: boolean;
+  enableMarkPaid?: boolean;
+  removeOnPaid?: boolean;
+  showExpiry?: boolean;
+  showSortControl?: boolean;
+  onOrderApproved?: (orderId: string, approvedAt: string) => void;
+  onOrderCompleted?: (orderId: string, completedAt: string) => void;
+  onOrderRejected?: (orderId: string) => void;
+  onOrderPaid?: (orderId: string, paidAt: string) => void;
 }
 
-function getStatusBadge(status: OrderStatus) {
-  if (status === "completed") {
+function getExpiryLabel(expiresAt: string | null): string | null {
+  if (!expiresAt) return null;
+  const diffMs = new Date(expiresAt).getTime() - Date.now();
+  const days = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+  if (days <= 0) return "Expires today";
+  return `${days}d left`;
+}
+
+function getStatusBadge(order: AdminOrderItem) {
+  if (order.is_paid) {
+    return <StatusBadge label="Paid" variant="success" />;
+  }
+  if (order.status === "rejected") {
+    const label =
+      order.rejected_phase === 2
+        ? "Phase 2 Rejected"
+        : order.rejected_phase === 1
+          ? "Phase 1 Rejected"
+          : "Rejected";
+    return <StatusBadge label={label} variant="destructive" />;
+  }
+  if (order.status === "completed") {
     return <StatusBadge label="Completed" variant="success" />;
   }
-  if (status === "approved") {
+  if (order.status === "approved") {
     return <StatusBadge label="Approved Phase 1" variant="info" />;
   }
   return <StatusBadge label="Pending" variant="warning" />;
@@ -40,7 +70,17 @@ export default function AdminOrdersQueue({
   showStatusFilter = false,
   removeOnApprove = false,
   removeOnComplete = false,
+  hideBuyerContact = false,
+  enableMarkPaid = false,
+  removeOnPaid = false,
+  showExpiry = false,
+  showSortControl = false,
+  onOrderApproved,
+  onOrderCompleted,
+  onOrderRejected,
+  onOrderPaid,
 }: AdminOrdersQueueProps) {
+  const router = useRouter();
   const [orders, setOrders] = useState<AdminOrderItem[]>(initialOrders);
 
   useEffect(() => {
@@ -50,6 +90,9 @@ export default function AdminOrdersQueue({
   const [brandFilter, setBrandFilter] = useState("");
   const [productFilter, setProductFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState<"" | OrderStatus>("");
+  const [sortBy, setSortBy] = useState<"latest" | "date" | "near_expiry">(
+    "latest"
+  );
   const [selectedOrder, setSelectedOrder] = useState<AdminOrderItem | null>(
     null
   );
@@ -80,7 +123,6 @@ export default function AdminOrdersQueue({
   const filteredOrders = useMemo(() => {
     const q = search.trim().toLowerCase();
     return [...orders]
-      .sort((a, b) => (b.submitted_at ?? "").localeCompare(a.submitted_at ?? ""))
       .filter((order) => {
         if (brandFilter && order.brand_name !== brandFilter) return false;
         if (productFilter && order.product_wanted_name !== productFilter)
@@ -92,11 +134,36 @@ export default function AdminOrdersQueue({
           order.brand_name.toLowerCase().includes(q) ||
           order.product_wanted_name.toLowerCase().includes(q) ||
           order.profile_name.toLowerCase().includes(q) ||
-          (order.buyer_email ?? "").toLowerCase().includes(q) ||
+          (!hideBuyerContact &&
+            (order.buyer_email ?? "").toLowerCase().includes(q)) ||
           (order.buyer_name ?? "").toLowerCase().includes(q)
         );
+      })
+      .sort((a, b) => {
+        if (sortBy === "date") {
+          return (a.submitted_at ?? "").localeCompare(b.submitted_at ?? "");
+        }
+        if (sortBy === "near_expiry") {
+          const aExp = a.expires_at
+            ? Date.parse(a.expires_at)
+            : Number.POSITIVE_INFINITY;
+          const bExp = b.expires_at
+            ? Date.parse(b.expires_at)
+            : Number.POSITIVE_INFINITY;
+          if (aExp !== bExp) return aExp - bExp;
+          return (a.submitted_at ?? "").localeCompare(b.submitted_at ?? "");
+        }
+        return (b.submitted_at ?? "").localeCompare(a.submitted_at ?? "");
       });
-  }, [orders, search, brandFilter, productFilter, statusFilter]);
+  }, [
+    orders,
+    search,
+    brandFilter,
+    productFilter,
+    statusFilter,
+    hideBuyerContact,
+    sortBy,
+  ]);
 
   const handleApproved = (orderId: string, approvedAt: string) => {
     setOrders((prev) =>
@@ -109,7 +176,9 @@ export default function AdminOrdersQueue({
           )
     );
     setSelectedOrder(null);
+    onOrderApproved?.(orderId, approvedAt);
     showToast("Order approved (Phase 1)");
+    router.refresh();
   };
 
   const handleCompleted = (orderId: string, completedAt: string) => {
@@ -123,50 +192,73 @@ export default function AdminOrdersQueue({
           )
     );
     setSelectedOrder(null);
+    onOrderCompleted?.(orderId, completedAt);
     showToast("Order marked completed");
+    router.refresh();
   };
 
   const handleRejected = (orderId: string) => {
     setOrders((prev) => prev.filter((o) => o.id !== orderId));
     setSelectedOrder(null);
+    onOrderRejected?.(orderId);
     showToast("Order rejected and removed");
+    router.refresh();
+  };
+
+  const handlePaid = (orderId: string, paidAt: string) => {
+    setOrders((prev) =>
+      removeOnPaid
+        ? prev.filter((o) => o.id !== orderId)
+        : prev.map((o) =>
+            o.id === orderId ? { ...o, is_paid: true, paid_at: paidAt } : o
+          )
+    );
+    setSelectedOrder(null);
+    onOrderPaid?.(orderId, paidAt);
+    showToast("Order marked as Paid");
+    router.refresh();
   };
 
   const handleExportCsv = () => {
+    const headers = [
+      "ASIN",
+      "Brand",
+      "Product Ordered",
+      "Product Wanted",
+      "Profile Name",
+      "Buyer",
+      "Amount (INR)",
+      "Platform",
+      "Deal Type",
+      "Manager",
+      ...(hideBuyerContact ? [] : ["Contact"]),
+      "Order Link",
+      "Live Review Link",
+      "Status",
+      "Paid",
+      "Date Added",
+    ];
     downloadCsv(
       `buyer-orders-${new Date().toISOString().slice(0, 10)}.csv`,
-      [
-        "ASIN",
-        "Brand",
-        "Product Ordered",
-        "Product Wanted",
-        "Profile Name",
-        "Buyer",
-        "Amount (INR)",
-        "Platform",
-        "Deal Type",
-        "Manager",
-        "Contact",
-        "Order Link",
-        "Live Review Link",
-        "Status",
-        "Date Added",
-      ],
+      headers,
       filteredOrders.map((o) => [
         o.asin,
         o.brand_name,
         o.product_ordered_name,
         o.product_wanted_name,
         o.profile_name,
-        o.buyer_email || o.buyer_name || o.buyer_id,
+        hideBuyerContact
+          ? o.buyer_name || o.profile_name
+          : o.buyer_email || o.buyer_name || o.buyer_id,
         o.order_amount,
         o.platform_label,
         o.deal_type_label,
         o.manager_label,
-        o.contact_number,
+        ...(hideBuyerContact ? [] : [o.contact_number ?? ""]),
         o.order_link,
         o.live_review_link ?? "",
         o.status,
+        o.is_paid ? "Yes" : "No",
         o.submitted_at,
       ])
     );
@@ -180,9 +272,11 @@ export default function AdminOrdersQueue({
         onDismiss={() => setToast(null)}
       />
 
-      {/* Search & Brand / Product / Status Filters */}
+      {/* Search & Brand / Product / Status / Sort Filters */}
       <div className="bg-surface rounded-lg border border-border p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
-        <div className={showStatusFilter ? "" : "lg:col-span-2"}>
+        <div
+          className={showStatusFilter || showSortControl ? "" : "lg:col-span-2"}
+        >
           <label
             htmlFor="queue-search-asin"
             className="block text-[12px] font-semibold uppercase tracking-[0.04em] text-muted mb-1.5"
@@ -270,6 +364,31 @@ export default function AdminOrdersQueue({
             </Select>
           </div>
         )}
+
+        {showSortControl && (
+          <div>
+            <label
+              htmlFor="queue-sort-by"
+              className="block text-[12px] font-semibold uppercase tracking-[0.04em] text-muted mb-1.5"
+            >
+              Sort By
+            </label>
+            <Select
+              id="queue-sort-by"
+              value={sortBy}
+              onChange={(e) =>
+                setSortBy(
+                  e.target.value as "latest" | "date" | "near_expiry"
+                )
+              }
+              aria-label="Sort orders"
+            >
+              <option value="latest">Latest First</option>
+              <option value="date">Date (Oldest First)</option>
+              <option value="near_expiry">Near Expiry (90-Day Timeline)</option>
+            </Select>
+          </div>
+        )}
       </div>
 
       <div className="flex justify-end">
@@ -303,7 +422,7 @@ export default function AdminOrdersQueue({
                       · {order.product_wanted_name}
                     </p>
                   </div>
-                  {getStatusBadge(order.status)}
+                  {getStatusBadge(order)}
                 </div>
 
                 <dl className="grid grid-cols-2 gap-2 text-xs">
@@ -322,15 +441,22 @@ export default function AdminOrdersQueue({
                   <div className="col-span-2">
                     <dt className="text-faint">Buyer</dt>
                     <dd className="text-muted truncate">
-                      {order.buyer_email || order.buyer_name || "—"}
+                      {hideBuyerContact
+                        ? order.buyer_name || "—"
+                        : order.buyer_email || order.buyer_name || "—"}
                     </dd>
                   </div>
                 </dl>
 
                 <div className="flex items-center justify-between pt-2 border-t border-border">
-                  <span className="text-xs text-muted">
-                    {formatDate(order.submitted_at)}
-                  </span>
+                  <div className="flex items-center gap-2 text-xs text-muted">
+                    <span>{formatDate(order.submitted_at)}</span>
+                    {showExpiry && getExpiryLabel(order.expires_at) && (
+                      <span className="text-[11px] font-medium text-amber-600 dark:text-amber-400">
+                        · {getExpiryLabel(order.expires_at)}
+                      </span>
+                    )}
+                  </div>
                   <Button
                     variant="secondary"
                     size="sm"
@@ -392,18 +518,27 @@ export default function AdminOrdersQueue({
                       <p className="font-medium text-foreground">
                         {order.profile_name}
                       </p>
-                      <p className="text-xs text-muted">
-                        {order.buyer_email || order.buyer_name || "—"}
-                      </p>
+                      {!hideBuyerContact && (order.buyer_email || (order.buyer_name && order.buyer_name !== order.profile_name)) && (
+                        <p className="text-xs text-muted">
+                          {order.buyer_email || order.buyer_name}
+                        </p>
+                      )}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap text-right text-sm font-semibold font-mono tabular-nums text-foreground">
                       {formatINR(order.order_amount)}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">
-                      {getStatusBadge(order.status)}
+                      <div className="flex items-center gap-1.5">
+                        {getStatusBadge(order)}
+                      </div>
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap text-xs text-muted">
-                      {formatDate(order.submitted_at)}
+                      <p>{formatDate(order.submitted_at)}</p>
+                      {showExpiry && getExpiryLabel(order.expires_at) && (
+                        <p className="text-[11px] font-medium text-amber-600 dark:text-amber-400 mt-0.5">
+                          {getExpiryLabel(order.expires_at)}
+                        </p>
+                      )}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap text-right">
                       <Button
@@ -428,6 +563,9 @@ export default function AdminOrdersQueue({
         onApproved={handleApproved}
         onCompleted={handleCompleted}
         onRejected={handleRejected}
+        onPaid={handlePaid}
+        hideBuyerContact={hideBuyerContact}
+        enableMarkPaid={enableMarkPaid}
       />
     </div>
   );

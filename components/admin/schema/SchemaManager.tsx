@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AlertCircle, RefreshCw, X } from "lucide-react";
 import ConfirmDialog from "@/components/admin/schema/ConfirmDialog";
 import BuyerOptionsPreview from "@/components/admin/schema/BuyerOptionsPreview";
+import FormOptionsEditor from "@/components/admin/schema/FormOptionsEditor";
 import SchemaStats from "@/components/admin/schema/SchemaStats";
 import SchemaTable from "@/components/admin/schema/SchemaTable";
 import SchemaToolbar from "@/components/admin/schema/SchemaToolbar";
@@ -17,6 +18,7 @@ import {
   deleteAsinOrder,
   deleteBrand,
   deleteProduct,
+  fetchAllFormOptions,
   fetchSchemaHierarchy,
   renameAsinOrder,
   renameBrand,
@@ -28,7 +30,7 @@ import {
   type SchemaProductNode,
 } from "@/lib/queries/admin";
 import { createClient } from "@/lib/supabase/client";
-import type { AsinOrder } from "@/types/db";
+import type { AsinOrder, FormOption } from "@/types/db";
 
 type PendingConfirm =
   | { kind: "delete-brand"; brand: SchemaBrandNode }
@@ -42,20 +44,31 @@ type PendingConfirm =
 
 interface SchemaManagerProps {
   initialBrands: SchemaBrandNode[];
+  initialFormOptions?: FormOption[];
   currentUserId: string;
 }
 
 export default function SchemaManager({
   initialBrands,
+  initialFormOptions = [],
   currentUserId,
 }: SchemaManagerProps) {
   const supabase = createClient();
 
+  const [editorTab, setEditorTab] = useState<"catalog" | "dropdowns">(
+    "catalog"
+  );
   const [brands, setBrands] = useState<SchemaBrandNode[]>(initialBrands);
+  const [formOptions, setFormOptions] =
+    useState<FormOption[]>(initialFormOptions);
 
   useEffect(() => {
     setBrands(initialBrands);
   }, [initialBrands]);
+
+  useEffect(() => {
+    setFormOptions(initialFormOptions);
+  }, [initialFormOptions]);
   const [expandedBrands, setExpandedBrands] = useState<Set<string>>(
     () => new Set(initialBrands.map((b) => b.id))
   );
@@ -98,11 +111,15 @@ export default function SchemaManager({
   const handleRefresh = async () => {
     setRefreshing(true);
     setError(null);
-    const { data, error: err } = await fetchSchemaHierarchy(supabase);
-    if (err) {
-      setError(err);
+    const [brandsRes, optionsRes] = await Promise.all([
+      fetchSchemaHierarchy(supabase),
+      fetchAllFormOptions(supabase),
+    ]);
+    if (brandsRes.error || optionsRes.error) {
+      setError(brandsRes.error || optionsRes.error);
     } else {
-      setBrands(data);
+      setBrands(brandsRes.data);
+      setFormOptions(optionsRes.data);
       showToast("Refreshed");
     }
     setRefreshing(false);
@@ -646,8 +663,8 @@ export default function SchemaManager({
     <div className="space-y-6">
       {/* Header */}
       <PageHeader
-        title="Article Schema Management"
-        subtitle="Overview of every brand, its products, and their ASINs in Supabase."
+        title="Form Data Editor"
+        subtitle="Manage buyer form catalog (Brands, Products, ASINs) and dropdown options (Managers, Deal Types, Platforms)."
         actions={
           <Button
             variant="secondary"
@@ -662,6 +679,42 @@ export default function SchemaManager({
           </Button>
         }
       />
+
+      {/* Section Switcher */}
+      <div className="overflow-x-auto no-scrollbar">
+        <div
+          role="tablist"
+          aria-label="Form data editor sections"
+          className="inline-flex items-center gap-1 rounded-lg bg-surface-2 p-1.5 border border-border min-w-full sm:min-w-0"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={editorTab === "catalog"}
+            onClick={() => setEditorTab("catalog")}
+            className={`flex-1 sm:flex-initial whitespace-nowrap px-4 py-2 rounded-md text-[14px] font-semibold transition-all duration-150 min-h-[38px] ${
+              editorTab === "catalog"
+                ? "bg-surface text-foreground border border-border shadow-sm"
+                : "border border-transparent text-muted hover:text-foreground hover:bg-surface/50"
+            }`}
+          >
+            Brands, Products &amp; ASINs
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={editorTab === "dropdowns"}
+            onClick={() => setEditorTab("dropdowns")}
+            className={`flex-1 sm:flex-initial whitespace-nowrap px-4 py-2 rounded-md text-[14px] font-semibold transition-all duration-150 min-h-[38px] ${
+              editorTab === "dropdowns"
+                ? "bg-surface text-foreground border border-border shadow-sm"
+                : "border border-transparent text-muted hover:text-foreground hover:bg-surface/50"
+            }`}
+          >
+            Buyer Dropdowns (Manager / Deal Type / Platform)
+          </button>
+        </div>
+      </div>
 
       {error && (
         <div
@@ -690,8 +743,15 @@ export default function SchemaManager({
         onDismiss={() => setToast(null)}
       />
 
-      {/* Live Stats */}
-      <SchemaStats brands={brands} />
+      {editorTab === "dropdowns" ? (
+        <FormOptionsEditor
+          initialOptions={formOptions}
+          onToast={showToast}
+        />
+      ) : (
+        <>
+          {/* Live Stats */}
+          <SchemaStats brands={brands} />
 
       {/* Toolbar */}
       <SchemaToolbar
@@ -761,8 +821,10 @@ export default function SchemaManager({
         }
       />
 
-      {/* Live Buyer Options Preview */}
-      <BuyerOptionsPreview brands={brands} />
+          {/* Live Buyer Options Preview */}
+          <BuyerOptionsPreview brands={brands} />
+        </>
+      )}
 
       {/* Confirmation Dialog */}
       {confirmProps && (

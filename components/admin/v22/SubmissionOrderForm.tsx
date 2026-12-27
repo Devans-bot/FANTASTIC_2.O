@@ -26,11 +26,13 @@ const NEW_ASIN_OPTION = "__NEW_ASIN__";
 interface SubmissionOrderFormProps {
   initialBrands: SchemaBrandNode[];
   currentUserId: string;
+  basePath?: "/admin" | "/employee";
 }
 
 export default function SubmissionOrderForm({
   initialBrands,
   currentUserId,
+  basePath = "/admin",
 }: SubmissionOrderFormProps) {
   const router = useRouter();
   const supabase = createClient();
@@ -238,7 +240,7 @@ export default function SubmissionOrderForm({
       return;
     }
 
-    router.push("/admin/orders?created=1");
+    router.push(`${basePath}/orders?created=1`);
     router.refresh();
   };
 
@@ -272,10 +274,10 @@ export default function SubmissionOrderForm({
           error={brandId === NEW_BRAND_OPTION ? newBrandError : null}
           labelRight={
             <Link
-              href="/admin/schema"
+              href={`${basePath}/schema`}
               className="text-xs font-medium text-accent hover:underline"
             >
-              Manage in Article Schema Management
+              Manage in Form Data Editor
             </Link>
           }
         >
@@ -349,10 +351,10 @@ export default function SubmissionOrderForm({
           error={productId === NEW_PRODUCT_OPTION ? newProductError : null}
           labelRight={
             <Link
-              href="/admin/schema"
+              href={`${basePath}/schema`}
               className="text-xs font-medium text-accent hover:underline"
             >
-              Manage in Article Schema Management
+              Manage in Form Data Editor
             </Link>
           }
         >
@@ -523,7 +525,7 @@ export default function SubmissionOrderForm({
           <Button
             variant="secondary"
             disabled={submitting}
-            onClick={() => router.push("/admin/orders")}
+            onClick={() => router.push(`${basePath}/orders`)}
             className="w-full sm:w-auto"
           >
             Cancel
@@ -536,7 +538,7 @@ export default function SubmissionOrderForm({
             className="w-full sm:w-auto"
           >
             {!submitting && <Plus className="w-4 h-4" />}
-            {submitting ? "Creating..." : "New Submission Order"}
+            {submitting ? "Creating..." : "Create Order Limit"}
           </Button>
         </div>
       </form>

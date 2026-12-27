@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { AlertCircle, ArrowRight } from "lucide-react";
 import StatusBadge from "@/components/common/StatusBadge";
 import { AsinPill } from "@/components/ui/data-table";
 import { formatDate, formatINR } from "@/lib/format";
@@ -12,12 +12,20 @@ interface OrderCardProps {
 function getStatusVariant(status: OrderStatus) {
   if (status === "completed") return "success" as const;
   if (status === "approved") return "info" as const;
+  if (status === "rejected") return "destructive" as const;
   return "warning" as const;
 }
 
-function getStatusLabel(status: OrderStatus) {
-  if (status === "approved") return "Approved Phase 1";
-  if (status === "completed") return "Completed";
+function getStatusLabel(order: BuyerOrderSummary) {
+  if (order.status === "approved") return "Approved Phase 1";
+  if (order.status === "completed") return "Completed";
+  if (order.status === "rejected") {
+    return order.rejected_phase === 2
+      ? "Phase 2 Rejected"
+      : order.rejected_phase === 1
+        ? "Phase 1 Rejected"
+        : "Rejected";
+  }
   return "Pending";
 }
 
@@ -35,7 +43,7 @@ export default function OrderCard({ order }: OrderCardProps) {
           <AsinPill asin={order.asin} />
         </div>
         <StatusBadge
-          label={getStatusLabel(order.status)}
+          label={getStatusLabel(order)}
           variant={getStatusVariant(order.status)}
         />
       </div>
@@ -60,6 +68,19 @@ export default function OrderCard({ order }: OrderCardProps) {
           </dd>
         </div>
       </dl>
+
+      {order.status === "rejected" && order.rejection_note && (
+        <div
+          role="alert"
+          className="flex items-start gap-2 rounded-md bg-danger-soft border border-danger/30 px-3 py-2 text-xs text-danger"
+        >
+          <AlertCircle className="w-3.5 h-3.5 mt-0.5 flex-shrink-0" />
+          <div className="min-w-0">
+            <span className="font-semibold">Rejection Note: </span>
+            <span className="break-words">{order.rejection_note}</span>
+          </div>
+        </div>
+      )}
 
       <div className="flex items-center justify-between text-xs text-muted pt-2.5 border-t border-border">
         <span>Submitted {formatDate(order.submitted_at)}</span>

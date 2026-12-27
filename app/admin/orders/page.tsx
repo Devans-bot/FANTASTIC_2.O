@@ -6,6 +6,7 @@ import PageHeader from "@/components/layout/PageHeader";
 import { buttonClasses } from "@/components/ui/button";
 import { TableSkeleton } from "@/components/ui/data-table";
 import {
+  fetchApprovedPhase1AsinIds,
   fetchAsinOrders,
   fetchBrands,
   fetchProducts,
@@ -17,11 +18,13 @@ export const dynamic = "force-dynamic";
 export default async function AdminOrdersPage() {
   const supabase = await createClient();
 
-  const [ordersRes, brandsRes, productsRes] = await Promise.all([
-    fetchAsinOrders(supabase),
-    fetchBrands(supabase),
-    fetchProducts(supabase),
-  ]);
+  const [ordersRes, brandsRes, productsRes, approvedPhase1AsinIds] =
+    await Promise.all([
+      fetchAsinOrders(supabase),
+      fetchBrands(supabase),
+      fetchProducts(supabase),
+      fetchApprovedPhase1AsinIds(supabase),
+    ]);
 
   const error = ordersRes.error || brandsRes.error || productsRes.error;
   const openOrders = ordersRes.data.filter(
@@ -43,7 +46,7 @@ export default async function AdminOrdersPage() {
               })}
             >
               <Plus className="w-4 h-4" />
-              New Submission Order
+              New Order Limit
             </Link>
             <Link
               href="/admin/schema"
@@ -52,7 +55,7 @@ export default async function AdminOrdersPage() {
                 className: "w-full sm:w-auto",
               })}
             >
-              Article Schema Management
+              Form Data Editor
             </Link>
           </div>
         }
@@ -72,8 +75,9 @@ export default async function AdminOrdersPage() {
             orders={openOrders}
             brands={brandsRes.data}
             products={productsRes.data}
+            approvedPhase1AsinIds={approvedPhase1AsinIds}
             emptyTitle="No open ASIN orders"
-            emptyDescription="Create a New Submission Order or check Submissions for full-limit ASINs."
+            emptyDescription="Create a New Order Limit or check Closed Orders for full-limit ASINs."
           />
         </Suspense>
       )}

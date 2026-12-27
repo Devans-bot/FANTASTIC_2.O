@@ -29,7 +29,7 @@ export default async function AdminSubmissionsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Submissions"
+        title="Closed Orders"
         subtitle="ASIN orders that have reached their submission limit."
       />
 
@@ -39,7 +39,7 @@ export default async function AdminSubmissionsPage() {
           className="flex items-start gap-2 rounded-md bg-danger-soft border border-danger/30 px-4 py-3 text-sm text-danger"
         >
           <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
-          <span>Failed to load completed submissions: {error}</span>
+          <span>Failed to load closed orders: {error}</span>
         </div>
       ) : (
         <Suspense fallback={<TableSkeleton rows={5} />}>
@@ -47,7 +47,7 @@ export default async function AdminSubmissionsPage() {
             orders={fullOrders}
             brands={brandsRes.data}
             products={productsRes.data}
-            emptyTitle="No completed submission limits yet"
+            emptyTitle="No closed orders yet"
             emptyDescription="ASIN orders that reach their submission limit will move here automatically."
           />
         </Suspense>

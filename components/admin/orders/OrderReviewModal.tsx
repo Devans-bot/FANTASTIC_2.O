@@ -14,11 +14,14 @@ import StatusBadge from "@/components/common/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { AsinPill } from "@/components/ui/data-table";
 import { Dialog } from "@/components/ui/dialog";
+import { logStaffActivity } from "@/lib/audit";
+import { logBuyerEvent } from "@/lib/buyer-log";
 import { formatDate, formatINR } from "@/lib/format";
 import {
   approvePhase1Order,
   completeOrder,
   getAdminOrderScreenshotUrl,
+  markOrderPaid,
   rejectAndDeleteOrder,
 } from "@/lib/queries/admin";
 import { createClient } from "@/lib/supabase/client";
@@ -30,13 +33,25 @@ interface OrderReviewModalProps {
   onApproved: (orderId: string, approvedAt: string) => void;
   onCompleted: (orderId: string, completedAt: string) => void;
   onRejected: (orderId: string) => void;
+  onPaid?: (orderId: string, paidAt: string) => void;
+  hideBuyerContact?: boolean;
+  enableMarkPaid?: boolean;
 }
 
-function getStatusBadge(status: OrderStatus) {
-  if (status === "completed") {
+function getStatusBadge(order: AdminOrderItem) {
+  if (order.status === "rejected") {
+    const label =
+      order.rejected_phase === 2
+        ? "Phase 2 Rejected"
+        : order.rejected_phase === 1
+          ? "Phase 1 Rejected"
+          : "Rejected";
+    return <StatusBadge label={label} variant="destructive" />;
+  }
+  if (order.status === "completed") {
     return <StatusBadge label="Completed" variant="success" />;
   }
-  if (status === "approved") {
+  if (order.status === "approved") {
     return <StatusBadge label="Approved Phase 1" variant="info" />;
   }
   return <StatusBadge label="Pending" variant="warning" />;
@@ -48,6 +63,9 @@ export default function OrderReviewModal({
   onApproved,
   onCompleted,
   onRejected,
+  onPaid,
+  hideBuyerContact = false,
+  enableMarkPaid = false,
 }: OrderReviewModalProps) {
   const supabase = createClient();
   const [signedUrl, setSignedUrl] = useState<string | null>(null);
@@ -59,6 +77,8 @@ export default function OrderReviewModal({
   const [loadingImage, setLoadingImage] = useState(false);
   const [busy, setBusy] = useState(false);
   const [confirmReject, setConfirmReject] = useState(false);
+  const [rejectionNote, setRejectionNote] = useState("");
+  const [confirmPaid, setConfirmPaid] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [zoomUrl, setZoomUrl] = useState<string | null>(null);
 
@@ -68,6 +88,8 @@ export default function OrderReviewModal({
     setSignedUrl(null);
     setPhase2Urls({ delivered: null, liveReview: null, sellerFeedback: null });
     setConfirmReject(false);
+    setRejectionNote("");
+    setConfirmPaid(false);
     setError(null);
     setZoomUrl(null);
 
@@ -128,6 +150,26 @@ export default function OrderReviewModal({
       setError(err ?? "Failed to approve order.");
       return;
     }
+    void logStaffActivity(supabase, {
+      action: "approve_phase1",
+      orderId: order.id,
+      asin: order.asin,
+      brandName: order.brand_name,
+      productName: order.product_wanted_name,
+      orderAmount: order.order_amount,
+    });
+    void logBuyerEvent(supabase, {
+      eventType: "phase1_approved",
+      buyerId: order.buyer_id,
+      buyerName: order.buyer_name || order.profile_name,
+      buyerEmail: order.buyer_email,
+      orderId: order.id,
+      asin: order.asin,
+      brandName: order.brand_name,
+      productName: order.product_wanted_name,
+      orderAmount: order.order_amount,
+      details: "Phase 1 form approved — Phase 2 unlocked",
+    });
     onApproved(order.id, approvedAt);
   };
 
@@ -144,12 +186,20 @@ export default function OrderReviewModal({
   };
 
   const handleReject = async () => {
+    const trimmedNote = rejectionNote.trim();
+    if (!trimmedNote) {
+      setError("Please add a rejection note explaining why this order is rejected.");
+      return;
+    }
     setBusy(true);
     setError(null);
+    const rejectedPhase: 1 | 2 = order.status === "approved" ? 2 : 1;
     const { error: err } = await rejectAndDeleteOrder(
       supabase,
       order.id,
-      order.order_id_screenshot_path
+      order.order_id_screenshot_path,
+      rejectedPhase,
+      trimmedNote
     );
     setBusy(false);
     if (err) {
@@ -159,12 +209,45 @@ export default function OrderReviewModal({
     onRejected(order.id);
   };
 
+  const handleMarkPaid = async () => {
+    setBusy(true);
+    setError(null);
+    const { paidAt, error: err } = await markOrderPaid(supabase, order.id);
+    setBusy(false);
+    if (err || !paidAt) {
+      setError(err ?? "Failed to mark order as paid.");
+      return;
+    }
+    void logStaffActivity(supabase, {
+      action: "mark_paid",
+      orderId: order.id,
+      asin: order.asin,
+      brandName: order.brand_name,
+      productName: order.product_wanted_name,
+      orderAmount: order.order_amount,
+    });
+    void logBuyerEvent(supabase, {
+      eventType: "order_paid",
+      buyerId: order.buyer_id,
+      buyerName: order.buyer_name || order.profile_name,
+      buyerEmail: order.buyer_email,
+      orderId: order.id,
+      asin: order.asin,
+      brandName: order.brand_name,
+      productName: order.product_wanted_name,
+      orderAmount: order.order_amount,
+      details: "Order marked as Paid",
+    });
+    setConfirmPaid(false);
+    onPaid?.(order.id, paidAt);
+  };
+
   return (
     <>
       <Dialog
         open={Boolean(order)}
         onClose={onClose}
-        disableEscape={busy || Boolean(zoomUrl)}
+        disableEscape={busy || Boolean(zoomUrl) || confirmReject}
         labelledBy="review-order-title"
         className="max-w-4xl max-h-[90vh] flex flex-col overflow-hidden"
       >
@@ -175,13 +258,20 @@ export default function OrderReviewModal({
               <h2 id="review-order-title" className="inline-flex items-center">
                 <AsinPill asin={order.asin} />
               </h2>
-              {getStatusBadge(order.status)}
+              {getStatusBadge(order)}
+              {order.is_paid && (
+                <StatusBadge label="Paid" variant="success" />
+              )}
             </div>
             <p className="text-xs text-muted mt-1.5">
-              Buyer: {order.buyer_name || order.buyer_email || order.buyer_id}
-              {order.buyer_email && order.buyer_name
-                ? ` (${order.buyer_email})`
-                : ""}
+              Buyer:{" "}
+              {hideBuyerContact
+                ? order.buyer_name || order.profile_name || "Buyer"
+                : `${order.buyer_name || order.buyer_email || order.buyer_id}${
+                    order.buyer_email && order.buyer_name
+                      ? ` (${order.buyer_email})`
+                      : ""
+                  }`}
             </p>
           </div>
           <button
@@ -195,8 +285,27 @@ export default function OrderReviewModal({
           </button>
         </div>
 
-        {/* Body: 2-column detail layout */}
-        <div className="p-6 space-y-6 overflow-y-auto flex-1">
+        {/* Body: 2-column detail layout with centered PAID watermark when paid */}
+        <div className="relative p-6 space-y-6 overflow-y-auto flex-1">
+          {order.is_paid && (
+            <div
+              aria-label="Paid watermark"
+              className="pointer-events-none select-none fixed sm:absolute inset-0 z-20 flex items-center justify-center"
+            >
+              <div className="w-48 h-48 sm:w-56 sm:h-56 rounded-full border-[6px] border-emerald-600/35 bg-emerald-500/12 flex flex-col items-center justify-center -rotate-12 shadow-inner backdrop-blur-[0.5px]">
+                <div className="w-40 h-40 sm:w-48 sm:h-48 rounded-full border-2 border-dashed border-emerald-600/45 flex flex-col items-center justify-center px-3 text-center">
+                  <span className="text-3xl sm:text-4xl font-black tracking-[0.18em] text-emerald-700/65 dark:text-emerald-400/70">
+                    PAID
+                  </span>
+                  {order.paid_at && (
+                    <span className="mt-1 text-[11px] font-semibold uppercase tracking-wider text-emerald-700/65 dark:text-emerald-400/70">
+                      {formatDate(order.paid_at)}
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
           {error && (
             <div
               role="alert"
@@ -259,12 +368,14 @@ export default function OrderReviewModal({
                     {order.manager_label}
                   </dd>
                 </div>
-                <div>
-                  <dt className="text-xs text-muted">Contact Number</dt>
-                  <dd className="font-medium font-mono text-foreground mt-0.5">
-                    {order.contact_number}
-                  </dd>
-                </div>
+                {!hideBuyerContact && (
+                  <div>
+                    <dt className="text-xs text-muted">Contact Number</dt>
+                    <dd className="font-medium font-mono text-foreground mt-0.5">
+                      {order.contact_number || "—"}
+                    </dd>
+                  </div>
+                )}
                 <div>
                   <dt className="text-xs text-muted">Submitted</dt>
                   <dd className="font-medium text-foreground mt-0.5">
@@ -284,6 +395,32 @@ export default function OrderReviewModal({
                     <dt className="text-xs text-muted">Completed</dt>
                     <dd className="font-medium text-foreground mt-0.5">
                       {formatDate(order.completed_at)}
+                    </dd>
+                  </div>
+                )}
+                {order.paid_at && (
+                  <div>
+                    <dt className="text-xs text-muted">Paid On</dt>
+                    <dd className="font-semibold text-emerald-700 dark:text-emerald-400 mt-0.5">
+                      {formatDate(order.paid_at)}
+                    </dd>
+                  </div>
+                )}
+                {order.expires_at && (
+                  <div>
+                    <dt className="text-xs text-muted">Auto-Expires On</dt>
+                    <dd className="font-medium text-foreground mt-0.5">
+                      {formatDate(order.expires_at)}
+                    </dd>
+                  </div>
+                )}
+                {order.status === "rejected" && order.rejection_note && (
+                  <div className="sm:col-span-2 rounded-md bg-danger-soft border border-danger/30 p-3">
+                    <dt className="text-xs font-semibold text-danger">
+                      Rejection Note
+                    </dt>
+                    <dd className="text-sm text-danger mt-1 whitespace-pre-wrap">
+                      {order.rejection_note}
                     </dd>
                   </div>
                 )}
@@ -399,28 +536,30 @@ export default function OrderReviewModal({
             </div>
           </div>
 
-          {confirmReject && (
-            <div className="rounded-md bg-danger-soft border border-danger/30 p-4 space-y-3">
-              <p className="text-sm font-medium text-danger">
-                Reject and remove this order?
+          {confirmPaid && (
+            <div className="rounded-md bg-emerald-500/10 border border-emerald-600/30 p-4 space-y-3">
+              <p className="text-sm font-semibold text-emerald-800 dark:text-emerald-300">
+                Are you sure you want to mark this order as Paid?
               </p>
-              <p className="text-xs text-danger/90">
-                This will delete the order record and its uploaded screenshot.
+              <p className="text-xs text-emerald-800/90 dark:text-emerald-300/90">
+                Changes cannot be reverted. Once marked paid, this submission
+                will receive a permanent PAID watermark and move to the Paid
+                tab.
               </p>
               <div className="flex flex-wrap gap-2">
                 <Button
-                  variant="destructive"
+                  variant="primary"
                   size="sm"
                   loading={busy}
-                  onClick={handleReject}
+                  onClick={handleMarkPaid}
                 >
-                  Confirm Reject &amp; Remove
+                  Proceed &amp; Mark Paid
                 </Button>
                 <Button
                   variant="secondary"
                   size="sm"
                   disabled={busy}
-                  onClick={() => setConfirmReject(false)}
+                  onClick={() => setConfirmPaid(false)}
                 >
                   Cancel
                 </Button>
@@ -440,7 +579,9 @@ export default function OrderReviewModal({
             Close
           </Button>
 
-          {order.status !== "completed" && !confirmReject && (
+          {order.status !== "completed" &&
+            order.status !== "rejected" &&
+            !confirmReject && (
             <Button
               variant="destructive"
               disabled={busy}
@@ -474,6 +615,127 @@ export default function OrderReviewModal({
               Mark Completed
             </Button>
           )}
+
+          {enableMarkPaid &&
+            order.status === "completed" &&
+            !order.is_paid &&
+            !confirmPaid && (
+              <Button
+                variant="primary"
+                disabled={busy}
+                onClick={() => setConfirmPaid(true)}
+                className="w-full sm:w-auto"
+              >
+                <CheckCircle2 className="w-4 h-4" />
+                Mark Paid
+              </Button>
+            )}
+        </div>
+      </Dialog>
+
+      {/* Dedicated Reject Order Popup */}
+      <Dialog
+        open={confirmReject}
+        onClose={() => {
+          if (!busy) {
+            setConfirmReject(false);
+            setRejectionNote("");
+            setError(null);
+          }
+        }}
+        disableEscape={busy}
+        labelledBy="reject-order-popup-title"
+        className="max-w-md overflow-hidden"
+      >
+        <div className="flex items-start justify-between gap-3 px-6 py-4 border-b border-border">
+          <div className="space-y-1">
+            <h3
+              id="reject-order-popup-title"
+              className="text-base font-semibold text-foreground"
+            >
+              Reject {order.status === "approved" ? "Phase 2" : "Phase 1"} Order
+            </h3>
+            <div className="flex items-center gap-2 text-xs text-muted">
+              <AsinPill asin={order.asin} />
+              <span className="truncate">{order.brand_name}</span>
+            </div>
+          </div>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              setConfirmReject(false);
+              setRejectionNote("");
+              setError(null);
+            }}
+            aria-label="Close reject dialog"
+            className="text-muted hover:text-foreground p-1 rounded-sm hover:bg-surface-2"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        <div className="p-6 space-y-4">
+          {error && (
+            <div
+              role="alert"
+              className="flex items-start gap-2 rounded-md bg-danger-soft border border-danger/30 px-3.5 py-2.5 text-sm text-danger"
+            >
+              <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          <p className="text-xs text-muted">
+            Enter a reason for rejecting this order. This note will be emailed
+            to the buyer and shown in their <strong>Rejected</strong> tab.
+          </p>
+
+          <div>
+            <label
+              htmlFor="rejection-note-input"
+              className="block text-xs font-semibold uppercase tracking-[0.04em] text-muted mb-1.5"
+            >
+              Rejection Note <span className="text-danger">*</span>
+            </label>
+            <textarea
+              id="rejection-note-input"
+              rows={4}
+              autoFocus
+              required
+              value={rejectionNote}
+              onChange={(e) => setRejectionNote(e.target.value)}
+              placeholder="e.g. Order screenshot is blurry, ASIN mismatch, or incorrect order amount..."
+              className="w-full rounded-md border border-border bg-surface px-3 py-2.5 text-sm text-foreground placeholder:text-faint focus:outline-none focus:ring-2 focus:ring-ring"
+            />
+          </div>
+        </div>
+
+        <div className="px-6 py-4 border-t border-border bg-surface-2/50 flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={busy}
+            onClick={() => {
+              setConfirmReject(false);
+              setRejectionNote("");
+              setError(null);
+            }}
+            className="w-full sm:w-auto"
+          >
+            Cancel
+          </Button>
+          <Button
+            type="button"
+            variant="destructive"
+            loading={busy}
+            disabled={busy || !rejectionNote.trim()}
+            onClick={handleReject}
+            className="w-full sm:w-auto"
+          >
+            {!busy && <Trash2 className="w-4 h-4" />}
+            Confirm Reject
+          </Button>
         </div>
       </Dialog>
 

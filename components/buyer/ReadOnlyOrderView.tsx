@@ -18,6 +18,7 @@ import { AsinPill } from "@/components/ui/data-table";
 import { Dialog } from "@/components/ui/dialog";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
+import { logBuyerEvent } from "@/lib/buyer-log";
 import { formatDate, formatINR } from "@/lib/format";
 import { submitPhase2Order } from "@/lib/queries/buyer";
 import {
@@ -149,6 +150,17 @@ export default function ReadOnlyOrderView({
         phase2_submitted_at: phase2SubmittedAt,
       }));
       setSuccess("Phase 2 submitted! Waiting for admin Phase 2 review.");
+      void logBuyerEvent(supabase, {
+        eventType: "order_submitted_phase2",
+        buyerId: order.buyer_id,
+        buyerName: order.profile_name,
+        orderId: order.id,
+        asin: order.asin,
+        brandName: order.brand_name,
+        productName: order.product_wanted_name,
+        orderAmount: order.order_amount,
+        details: "Submitted Phase 2 post-delivery form",
+      });
       router.refresh();
     } catch (err: unknown) {
       await Promise.all(

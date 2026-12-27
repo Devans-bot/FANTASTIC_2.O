@@ -28,11 +28,17 @@ export const getAuthContext = cache(async (): Promise<AuthContext | null> => {
     .eq("id", user.id)
     .maybeSingle();
 
-  const role: UserRole = profile?.role === "admin" ? "admin" : "buyer";
+  const role: UserRole =
+    profile?.role === "admin"
+      ? "admin"
+      : profile?.role === "employee"
+        ? "employee"
+        : "buyer";
   const email = profile?.email || user.email || "";
   const fullName = profile?.full_name?.trim() || null;
-  const userDisplay =
-    fullName || email || (role === "admin" ? "Admin" : "Buyer");
+  const fallbackLabel =
+    role === "admin" ? "Admin" : role === "employee" ? "Employee" : "Buyer";
+  const userDisplay = fullName || email || fallbackLabel;
 
   return {
     userId: user.id,

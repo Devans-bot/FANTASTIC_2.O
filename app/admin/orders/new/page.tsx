@@ -33,12 +33,12 @@ export default async function NewAsinOrderPage() {
           href="/admin/schema"
           className="text-sm font-medium text-muted hover:text-foreground min-h-[36px] inline-flex items-center"
         >
-          Article Schema Management
+          Form Data Editor
         </Link>
       </div>
 
       <PageHeader
-        title="New Submission Order"
+        title="New Order Limit"
         subtitle="Select or add a brand, product, and unique ASIN with a submission limit."
       />
 

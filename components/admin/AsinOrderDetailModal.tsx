@@ -18,13 +18,26 @@ import type {
 interface AsinOrderDetailModalProps {
   asinOrder: AsinOrderWithRelations | null;
   onClose: () => void;
+  hideBuyerContact?: boolean;
 }
 
-function getOrderStatusBadge(status: OrderStatus) {
-  if (status === "completed") {
+function getOrderStatusBadge(sub: AdminOrderItem) {
+  if (sub.is_paid) {
+    return <StatusBadge label="Paid" variant="success" />;
+  }
+  if (sub.status === "rejected") {
+    const label =
+      sub.rejected_phase === 2
+        ? "Phase 2 Rejected"
+        : sub.rejected_phase === 1
+          ? "Phase 1 Rejected"
+          : "Rejected";
+    return <StatusBadge label={label} variant="destructive" />;
+  }
+  if (sub.status === "completed") {
     return <StatusBadge label="Completed" variant="success" />;
   }
-  if (status === "approved") {
+  if (sub.status === "approved") {
     return <StatusBadge label="Approved Phase 1" variant="info" />;
   }
   return <StatusBadge label="Pending" variant="warning" />;
@@ -33,6 +46,7 @@ function getOrderStatusBadge(status: OrderStatus) {
 export default function AsinOrderDetailModal({
   asinOrder,
   onClose,
+  hideBuyerContact = false,
 }: AsinOrderDetailModalProps) {
   const supabase = createClient();
   const [submissions, setSubmissions] = useState<AdminOrderItem[]>([]);
@@ -50,7 +64,8 @@ export default function AsinOrderDetailModal({
       if (!asinOrder) return;
       const { data, error: err } = await fetchOrdersByAsinOrderId(
         supabase,
-        asinOrder.id
+        asinOrder.id,
+        { includeBuyerContact: !hideBuyerContact }
       );
       if (cancelled) return;
       if (err) {
@@ -65,7 +80,7 @@ export default function AsinOrderDetailModal({
     return () => {
       cancelled = true;
     };
-  }, [asinOrder, supabase]);
+  }, [asinOrder, supabase, hideBuyerContact]);
 
   if (!asinOrder) return null;
 
@@ -186,22 +201,21 @@ export default function AsinOrderDetailModal({
                             {sub.buyer_name || sub.profile_name || "Buyer"}
                           </span>
                         </p>
-                        <p className="text-xs text-muted inline-flex items-center gap-1.5 mt-0.5 break-all">
-                          <Mail className="w-3 h-3 text-faint flex-shrink-0" />
-                          <span>{sub.buyer_email || "No email"}</span>
-                        </p>
+                        {!hideBuyerContact && (
+                          <p className="text-xs text-muted inline-flex items-center gap-1.5 mt-0.5 break-all">
+                            <Mail className="w-3 h-3 text-faint flex-shrink-0" />
+                            <span>{sub.buyer_email || "No email"}</span>
+                          </p>
+                        )}
                       </div>
-                      {getOrderStatusBadge(sub.status)}
+                      {getOrderStatusBadge(sub)}
                     </div>
                     <div className="flex items-center justify-between text-xs text-muted pt-1 border-t border-border">
-                      <span>Profile: {sub.profile_name}</span>
+                      <span>Submitted {formatDate(sub.submitted_at)}</span>
                       <span className="font-mono font-semibold text-foreground">
                         {formatINR(sub.order_amount)}
                       </span>
                     </div>
-                    <p className="text-[11px] text-faint">
-                      Submitted {formatDate(sub.submitted_at)}
-                    </p>
                   </div>
                 ))}
               </div>
@@ -212,11 +226,13 @@ export default function AsinOrderDetailModal({
                   <thead className="bg-surface-2">
                     <tr>
                       <th className="px-4 py-2.5 text-left text-[11px] font-bold uppercase tracking-[0.04em] text-muted">
-                        Username / Profile
+                        Buyer
                       </th>
-                      <th className="px-4 py-2.5 text-left text-[11px] font-bold uppercase tracking-[0.04em] text-muted">
-                        Email
-                      </th>
+                      {!hideBuyerContact && (
+                        <th className="px-4 py-2.5 text-left text-[11px] font-bold uppercase tracking-[0.04em] text-muted">
+                          Email
+                        </th>
+                      )}
                       <th className="px-4 py-2.5 text-right text-[11px] font-bold uppercase tracking-[0.04em] text-muted">
                         Amount
                       </th>
@@ -235,18 +251,17 @@ export default function AsinOrderDetailModal({
                           <p className="font-semibold text-foreground">
                             {sub.buyer_name || sub.profile_name || "Buyer"}
                           </p>
-                          <p className="text-xs text-muted">
-                            Profile: {sub.profile_name}
-                          </p>
                         </td>
-                        <td className="px-4 py-3 text-xs text-muted break-all">
-                          {sub.buyer_email || "—"}
-                        </td>
+                        {!hideBuyerContact && (
+                          <td className="px-4 py-3 text-xs text-muted break-all">
+                            {sub.buyer_email || "—"}
+                          </td>
+                        )}
                         <td className="px-4 py-3 whitespace-nowrap text-right text-sm font-mono font-semibold text-foreground">
                           {formatINR(sub.order_amount)}
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap">
-                          {getOrderStatusBadge(sub.status)}
+                          {getOrderStatusBadge(sub)}
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap text-xs text-muted">
                           {formatDate(sub.submitted_at)}

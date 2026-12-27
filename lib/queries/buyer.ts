@@ -101,16 +101,27 @@ export async function getMyOrders(
 
   let { data, error } = await supabase
     .from("orders")
-    .select(`${baseColumns}, phase2_submitted_at`)
+    .select(
+      `${baseColumns}, phase2_submitted_at, rejected_phase, rejected_at, rejection_note`
+    )
     .order("submitted_at", { ascending: false });
 
   if (error?.code === "42703") {
-    const fallbackRes = await supabase
+    const p2Res = await supabase
       .from("orders")
-      .select(baseColumns)
+      .select(`${baseColumns}, phase2_submitted_at`)
       .order("submitted_at", { ascending: false });
-    data = fallbackRes.data as any;
-    error = fallbackRes.error;
+    data = p2Res.data as any;
+    error = p2Res.error;
+
+    if (error?.code === "42703") {
+      const fallbackRes = await supabase
+        .from("orders")
+        .select(baseColumns)
+        .order("submitted_at", { ascending: false });
+      data = fallbackRes.data as any;
+      error = fallbackRes.error;
+    }
   }
 
   if (error) {
@@ -126,6 +137,12 @@ export async function getMyOrders(
     approved_at: row.approved_at ?? null,
     completed_at: row.completed_at ?? null,
     phase2_submitted_at: row.phase2_submitted_at ?? null,
+    rejected_phase:
+      row.rejected_phase === 1 || row.rejected_phase === 2
+        ? row.rejected_phase
+        : null,
+    rejected_at: row.rejected_at ?? null,
+    rejection_note: row.rejection_note ?? null,
     asin: row.asin_orders?.asin ?? "—",
     brand_name: row.brands?.name ?? "—",
     product_wanted_name: row.product_wanted?.name ?? "—",
@@ -150,23 +167,35 @@ export async function getMyOrder(
     "id, buyer_id, profile_name, order_amount, contact_number, order_link, order_id_screenshot_path, status, submitted_at, approved_at, completed_at, asin_orders(asin), brands(name), product_ordered:products!product_ordered_id(name), product_wanted:products!product_wanted_id(name), platform:form_options!platform_id(label), deal_type:form_options!deal_type_id(label), manager:form_options!manager_id(label)";
   const phase2Columns =
     "delivered_screenshot_path, live_review_screenshot_path, live_review_link, seller_feedback_screenshot_path, phase2_submitted_at";
+  const rejectionColumns = "rejected_phase, rejected_at, rejection_note";
 
   let { data, error } = await supabase
     .from("orders")
-    .select(`${baseColumns}, ${phase2Columns}`)
+    .select(`${baseColumns}, ${phase2Columns}, ${rejectionColumns}`)
     .eq("id", id)
     .eq("buyer_id", user.id)
     .maybeSingle();
 
   if (error?.code === "42703") {
-    const fallbackRes = await supabase
+    const p2Res = await supabase
       .from("orders")
-      .select(baseColumns)
+      .select(`${baseColumns}, ${phase2Columns}`)
       .eq("id", id)
       .eq("buyer_id", user.id)
       .maybeSingle();
-    data = fallbackRes.data as any;
-    error = fallbackRes.error;
+    data = p2Res.data as any;
+    error = p2Res.error;
+
+    if (error?.code === "42703") {
+      const fallbackRes = await supabase
+        .from("orders")
+        .select(baseColumns)
+        .eq("id", id)
+        .eq("buyer_id", user.id)
+        .maybeSingle();
+      data = fallbackRes.data as any;
+      error = fallbackRes.error;
+    }
   }
 
   if (error) {
@@ -220,6 +249,12 @@ export async function getMyOrder(
       submitted_at: row.submitted_at,
       approved_at: row.approved_at,
       completed_at: row.completed_at,
+      rejected_phase:
+        row.rejected_phase === 1 || row.rejected_phase === 2
+          ? row.rejected_phase
+          : null,
+      rejected_at: row.rejected_at ?? null,
+      rejection_note: row.rejection_note ?? null,
       asin: row.asin_orders?.asin ?? "—",
       brand_name: row.brands?.name ?? "—",
       product_ordered_name: row.product_ordered?.name ?? "—",

@@ -4,6 +4,13 @@ import { useEffect, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
+const CATALOG_TABLES = [
+  "brands",
+  "products",
+  "asin_orders",
+  "form_options",
+] as const;
+
 export default function BuyerRealtimeSync({ userId }: { userId: string }) {
   const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
@@ -16,7 +23,7 @@ export default function BuyerRealtimeSync({ userId }: { userId: string }) {
   useEffect(() => {
     let debounceTimer: ReturnType<typeof setTimeout> | null = null;
     let pollTimer: ReturnType<typeof setInterval> | null = null;
-    let isSubscribed = false;
+    let receivedAnyEvent = false;
 
     const triggerRefresh = () => {
       if (debounceTimer) clearTimeout(debounceTimer);
@@ -25,8 +32,13 @@ export default function BuyerRealtimeSync({ userId }: { userId: string }) {
       }, 250);
     };
 
+    const handleRealtimeEvent = () => {
+      receivedAnyEvent = true;
+      triggerRefresh();
+    };
+
     const channel = supabase
-      .channel(`buyer-orders-${userId}`)
+      .channel(`buyer-portal-${userId}`)
       .on(
         "postgres_changes",
         {
@@ -35,11 +47,18 @@ export default function BuyerRealtimeSync({ userId }: { userId: string }) {
           table: "orders",
           filter: `buyer_id=eq.${userId}`,
         },
-        triggerRefresh
-      )
-      .subscribe((status) => {
-        isSubscribed = status === "SUBSCRIBED";
-      });
+        handleRealtimeEvent
+      );
+
+    for (const table of CATALOG_TABLES) {
+      channel.on(
+        "postgres_changes",
+        { event: "*", schema: "public", table },
+        handleRealtimeEvent
+      );
+    }
+
+    channel.subscribe();
 
     const handleVisibility = () => {
       if (document.visibilityState === "visible") {
@@ -48,12 +67,12 @@ export default function BuyerRealtimeSync({ userId }: { userId: string }) {
     };
     document.addEventListener("visibilitychange", handleVisibility);
 
-    // Fallback sync only if Supabase Realtime publication is not active
+    // Safety fallback poll if Realtime publication has not emitted any events yet
     pollTimer = setInterval(() => {
-      if (!isSubscribed && document.visibilityState === "visible") {
+      if (!receivedAnyEvent && document.visibilityState === "visible") {
         routerRef.current.refresh();
       }
-    }, 12000);
+    }, 15000);
 
     return () => {
       if (debounceTimer) clearTimeout(debounceTimer);

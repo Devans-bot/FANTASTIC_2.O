@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import { logBuyerEvent } from "@/lib/buyer-log";
 import {
   getOpenAsinsByBrand,
   getProductsByBrand,
@@ -20,6 +21,7 @@ import type { Brand, FormOption, OpenAsinOption, Product } from "@/types/db";
 
 interface OrderFormProps {
   userId: string;
+  initialProfileName?: string;
   brands: Brand[];
   platforms: FormOption[];
   dealTypes: FormOption[];
@@ -30,6 +32,7 @@ const CONTACT_REGEX = /^\d{7,15}$/;
 
 export default function OrderForm({
   userId,
+  initialProfileName = "",
   brands,
   platforms,
   dealTypes,
@@ -38,7 +41,7 @@ export default function OrderForm({
   const router = useRouter();
   const supabase = createClient();
 
-  const [profileName, setProfileName] = useState("");
+  const [profileName, setProfileName] = useState(initialProfileName);
   const [brandId, setBrandId] = useState("");
   const [productOrderedId, setProductOrderedId] = useState("");
   const [productWantedId, setProductWantedId] = useState("");
@@ -254,6 +257,20 @@ export default function OrderForm({
     }
 
     if (result.ok) {
+      const selectedAsin = openAsins.find((a) => a.id === asinOrderId);
+      const selectedBrand = brands.find((b) => b.id === brandId);
+      const selectedWanted = products.find((p) => p.id === productWantedId);
+      await logBuyerEvent(supabase, {
+        eventType: "order_submitted_phase1",
+        buyerId: userId,
+        buyerName: profileName.trim() || null,
+        orderId: result.order_id,
+        asin: selectedAsin?.asin ?? null,
+        brandName: selectedBrand?.name ?? null,
+        productName: selectedWanted?.name ?? null,
+        orderAmount: Number(orderAmount) || null,
+        details: "Submitted Phase 1 order form",
+      });
       router.push("/dashboard?submitted=1");
       router.refresh();
       return;
@@ -346,12 +363,15 @@ export default function OrderForm({
                   id="profile-name"
                   type="text"
                   required
-                  error={Boolean(touched.profileName && fieldErrors.profileName)}
+                  readOnly
+                  disabled
                   value={profileName}
-                  onBlur={() => markTouched("profileName")}
-                  onChange={(e) => setProfileName(e.target.value)}
-                  placeholder="Enter reviewer profile name"
+                  leftIcon={<Lock className="w-3.5 h-3.5" />}
+                  className="bg-surface-2 text-muted cursor-not-allowed"
                 />
+                <p className="text-xs text-muted mt-1">
+                  Locked to your registered buyer name.
+                </p>
               </FormField>
 
               <FormField

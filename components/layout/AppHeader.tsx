@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 interface AppHeaderProps {
   userDisplay: string;
   userEmail?: string;
-  roleLabel?: "Admin" | "Buyer";
+  roleLabel?: "Admin" | "Employee" | "Buyer";
 }
 
 export default function AppHeader({
@@ -24,9 +24,11 @@ export default function AppHeader({
   const homeHref =
     roleLabel === "Admin"
       ? "/admin/orders"
-      : roleLabel === "Buyer"
-      ? "/dashboard"
-      : "/";
+      : roleLabel === "Employee"
+        ? "/employee/orders"
+        : roleLabel === "Buyer"
+          ? "/dashboard"
+          : "/";
 
   return (
     <>

@@ -1,4 +1,63 @@
-export type UserRole = "admin" | "buyer";
+export type UserRole = "admin" | "employee" | "buyer";
+export type StaffRole = "admin" | "employee";
+
+export interface EmployeeProfile {
+  id: string;
+  email: string;
+  full_name: string | null;
+  created_at: string;
+  joined_at?: string | null;
+  last_sign_in_at?: string | null;
+  last_active_at?: string | null;
+}
+
+export type ActivityAction =
+  | "approve_phase1"
+  | "approve_phase2"
+  | "reject_order"
+  | "mark_paid"
+  | "invite_employee"
+  | "remove_employee";
+
+export interface ActivityLogItem {
+  id: string;
+  actor_id: string | null;
+  actor_email: string | null;
+  actor_name: string | null;
+  actor_role: StaffRole;
+  action: ActivityAction;
+  order_id: string | null;
+  asin: string | null;
+  brand_name: string | null;
+  product_name: string | null;
+  order_amount: number | null;
+  details: string | null;
+  created_at: string;
+}
+
+export type BuyerLogEventType =
+  | "buyer_registered"
+  | "order_submitted_phase1"
+  | "order_submitted_phase2"
+  | "phase1_approved"
+  | "phase2_approved"
+  | "order_paid"
+  | "order_rejected";
+
+export interface BuyerLogItem {
+  id: string;
+  buyer_id: string | null;
+  buyer_name: string | null;
+  buyer_email: string | null;
+  event_type: BuyerLogEventType;
+  order_id: string | null;
+  asin: string | null;
+  brand_name: string | null;
+  product_name: string | null;
+  order_amount: number | null;
+  details: string | null;
+  created_at: string;
+}
 
 export interface Profile {
   id: string;
@@ -63,7 +122,7 @@ export interface FormOption {
   sort_order: number;
 }
 
-export type OrderStatus = "pending" | "approved" | "completed";
+export type OrderStatus = "pending" | "approved" | "completed" | "rejected";
 
 export interface Order {
   id: string;
@@ -89,6 +148,14 @@ export interface Order {
   submitted_at: string;
   approved_at: string | null;
   completed_at: string | null;
+  rejected_phase?: 1 | 2 | null;
+  rejected_at?: string | null;
+  rejection_note?: string | null;
+  is_paid: boolean;
+  paid_at: string | null;
+  paid_by: string | null;
+  phase2_reminder_sent_at: string | null;
+  expires_at: string | null;
   created_at: string;
 }
 
@@ -110,6 +177,9 @@ export interface BuyerOrderSummary {
   approved_at: string | null;
   completed_at: string | null;
   phase2_submitted_at: string | null;
+  rejected_phase?: 1 | 2 | null;
+  rejected_at?: string | null;
+  rejection_note?: string | null;
   asin: string;
   brand_name: string;
   product_wanted_name: string;
@@ -136,6 +206,9 @@ export interface BuyerOrderDetail {
   submitted_at: string;
   approved_at: string | null;
   completed_at: string | null;
+  rejected_phase?: 1 | 2 | null;
+  rejected_at?: string | null;
+  rejection_note?: string | null;
   asin: string;
   brand_name: string;
   product_ordered_name: string;
@@ -163,7 +236,7 @@ export interface AdminOrderItem {
   buyer_email: string | null;
   profile_name: string;
   order_amount: number;
-  contact_number: string;
+  contact_number: string | null;
   order_link: string;
   order_id_screenshot_path: string;
   delivered_screenshot_path: string | null;
@@ -175,6 +248,12 @@ export interface AdminOrderItem {
   submitted_at: string;
   approved_at: string | null;
   completed_at: string | null;
+  rejected_phase?: 1 | 2 | null;
+  rejected_at?: string | null;
+  rejection_note?: string | null;
+  is_paid: boolean;
+  paid_at: string | null;
+  expires_at: string | null;
   asin: string;
   brand_name: string;
   product_ordered_name: string;

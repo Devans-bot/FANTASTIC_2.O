@@ -56,6 +56,7 @@ export default async function NewBuyerOrderPage() {
       ) : (
         <OrderForm
           userId={auth.userId}
+          initialProfileName={auth.fullName || auth.userDisplay}
           brands={brandsRes.data}
           platforms={platformsRes.data}
           dealTypes={dealTypesRes.data}

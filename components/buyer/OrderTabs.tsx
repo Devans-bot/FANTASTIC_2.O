@@ -20,6 +20,11 @@ const BUYER_TABS = [
     label: "Completed",
     emptyTitle: "No completed orders yet",
   },
+  {
+    key: "rejected",
+    label: "Rejected",
+    emptyTitle: "No rejected orders",
+  },
 ] as const;
 
 type BuyerTabKey = (typeof BUYER_TABS)[number]["key"];
@@ -53,6 +58,7 @@ export default function OrderTabs({ orders }: OrderTabsProps) {
       pending: orders.filter((o) => o.status === "pending").length,
       approved: orders.filter((o) => o.status === "approved").length,
       completed: orders.filter((o) => o.status === "completed").length,
+      rejected: orders.filter((o) => o.status === "rejected").length,
     };
   }, [orders]);
 
