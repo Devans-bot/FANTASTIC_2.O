@@ -131,7 +131,9 @@ export default function AdminOrdersQueue({
         if (!q) return true;
         return (
           order.asin.toLowerCase().includes(q) ||
+          (order.order_number ?? "").toLowerCase().includes(q) ||
           order.brand_name.toLowerCase().includes(q) ||
+          order.product_ordered_name.toLowerCase().includes(q) ||
           order.product_wanted_name.toLowerCase().includes(q) ||
           order.profile_name.toLowerCase().includes(q) ||
           (!hideBuyerContact &&
@@ -222,6 +224,7 @@ export default function AdminOrdersQueue({
   const handleExportCsv = () => {
     const headers = [
       "ASIN",
+      "Order ID",
       "Brand",
       "Product Ordered",
       "Product Wanted",
@@ -244,6 +247,7 @@ export default function AdminOrdersQueue({
       headers,
       filteredOrders.map((o) => [
         o.asin,
+        o.order_number ?? "",
         o.brand_name,
         o.product_ordered_name,
         o.product_wanted_name,
@@ -283,15 +287,15 @@ export default function AdminOrdersQueue({
             htmlFor="queue-search-asin"
             className="block text-[12px] font-semibold uppercase tracking-[0.04em] text-muted mb-1.5"
           >
-            Search ASIN
+            Search
           </label>
           <Input
             id="queue-search-asin"
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by ASIN..."
-            aria-label="Search by ASIN"
+            placeholder="Search by ASIN, product, or brand..."
+            aria-label="Search by ASIN, product, or brand"
             leftIcon={<Search className="w-4 h-4" />}
           />
         </div>

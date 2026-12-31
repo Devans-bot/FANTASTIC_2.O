@@ -22,6 +22,7 @@ import { AsinPill } from "@/components/ui/data-table";
 import { Dialog } from "@/components/ui/dialog";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import { Toast } from "@/components/ui/toast";
 import { formatDate, formatINR } from "@/lib/format";
 import {
@@ -92,6 +93,14 @@ export default function ManagerManager({
   const [ordersError, setOrdersError] = useState<string | null>(null);
   const [reviewOrder, setReviewOrder] = useState<AdminOrderItem | null>(null);
 
+  // Linked orders filter & sort state
+  const [orderSearch, setOrderSearch] = useState("");
+  const [orderBrandFilter, setOrderBrandFilter] = useState("");
+  const [orderStatusFilter, setOrderStatusFilter] = useState("");
+  const [orderSortBy, setOrderSortBy] = useState<
+    "latest" | "oldest" | "amount_desc" | "amount_asc" | "near_expiry"
+  >("latest");
+
   const [toast, setToast] = useState<string | null>(null);
 
   const showToast = (msg: string) => {
@@ -111,6 +120,10 @@ export default function ManagerManager({
     setLoadingOrders(true);
     setOrdersError(null);
     setLinkedOrders([]);
+    setOrderSearch("");
+    setOrderBrandFilter("");
+    setOrderStatusFilter("");
+    setOrderSortBy("latest");
 
     async function load() {
       if (!selectedManager) return;
@@ -214,9 +227,99 @@ export default function ManagerManager({
     showToast(`Restored "${manager.label}" to Buyer dropdown.`);
   };
 
+  const orderBrandOptions = useMemo(() => {
+    return Array.from(new Set(linkedOrders.map((o) => o.brand_name))).sort(
+      (a, b) => a.localeCompare(b)
+    );
+  }, [linkedOrders]);
+
+  const filteredLinkedOrders = useMemo(() => {
+    const q = orderSearch.trim().toLowerCase();
+    return [...linkedOrders]
+      .filter((order) => {
+        if (orderBrandFilter && order.brand_name !== orderBrandFilter) {
+          return false;
+        }
+        if (orderStatusFilter) {
+          if (orderStatusFilter === "paid" && !order.is_paid) return false;
+          if (
+            orderStatusFilter === "completed_unpaid" &&
+            !(order.status === "completed" && !order.is_paid)
+          ) {
+            return false;
+          }
+          if (orderStatusFilter === "pending" && order.status !== "pending") {
+            return false;
+          }
+          if (orderStatusFilter === "approved" && order.status !== "approved") {
+            return false;
+          }
+          if (
+            orderStatusFilter === "rejected_p1" &&
+            !(order.status === "rejected" && order.rejected_phase !== 2)
+          ) {
+            return false;
+          }
+          if (
+            orderStatusFilter === "rejected_p2" &&
+            !(order.status === "rejected" && order.rejected_phase === 2)
+          ) {
+            return false;
+          }
+        }
+        if (!q) return true;
+        return (
+          order.asin.toLowerCase().includes(q) ||
+          order.brand_name.toLowerCase().includes(q) ||
+          order.product_ordered_name.toLowerCase().includes(q) ||
+          order.product_wanted_name.toLowerCase().includes(q) ||
+          order.profile_name.toLowerCase().includes(q) ||
+          (order.buyer_name ?? "").toLowerCase().includes(q) ||
+          (!hideBuyerContact &&
+            (order.buyer_email ?? "").toLowerCase().includes(q))
+        );
+      })
+      .sort((a, b) => {
+        if (orderSortBy === "oldest") {
+          return (a.submitted_at ?? "").localeCompare(b.submitted_at ?? "");
+        }
+        if (orderSortBy === "amount_desc") {
+          return b.order_amount - a.order_amount;
+        }
+        if (orderSortBy === "amount_asc") {
+          return a.order_amount - b.order_amount;
+        }
+        if (orderSortBy === "near_expiry") {
+          const aExp = a.expires_at
+            ? Date.parse(a.expires_at)
+            : Number.POSITIVE_INFINITY;
+          const bExp = b.expires_at
+            ? Date.parse(b.expires_at)
+            : Number.POSITIVE_INFINITY;
+          if (aExp !== bExp) return aExp - bExp;
+          return (a.submitted_at ?? "").localeCompare(b.submitted_at ?? "");
+        }
+        return (b.submitted_at ?? "").localeCompare(a.submitted_at ?? "");
+      });
+  }, [
+    linkedOrders,
+    orderSearch,
+    orderBrandFilter,
+    orderStatusFilter,
+    orderSortBy,
+    hideBuyerContact,
+  ]);
+
+  const hasOrderFilters = Boolean(
+    orderSearch.trim() ||
+      orderBrandFilter ||
+      orderStatusFilter ||
+      orderSortBy !== "latest"
+  );
+
   const linkedTotalAmount = useMemo(
-    () => linkedOrders.reduce((sum, o) => sum + o.order_amount, 0),
-    [linkedOrders]
+    () => filteredLinkedOrders.reduce((sum, o) => sum + o.order_amount, 0),
+    [filteredLinkedOrders]
   );
 
   return (
@@ -528,10 +631,13 @@ export default function ManagerManager({
             <p className="text-xs text-muted mt-0.5">
               Orders where buyers selected this manager ·{" "}
               <span className="font-semibold text-foreground">
-                {linkedOrders.length}
-              </span>{" "}
+                {filteredLinkedOrders.length}
+              </span>
+              {filteredLinkedOrders.length !== linkedOrders.length
+                ? ` of ${linkedOrders.length}`
+                : ""}{" "}
               {linkedOrders.length === 1 ? "order" : "orders"}
-              {linkedOrders.length > 0 && (
+              {filteredLinkedOrders.length > 0 && (
                 <>
                   {" "}
                   · Total{" "}
@@ -572,10 +678,127 @@ export default function ManagerManager({
               description="Orders submitted by buyers selecting this manager will appear here."
             />
           ) : (
-            <div className="rounded-lg border border-border overflow-hidden">
-              {/* Mobile Cards */}
-              <div className="md:hidden divide-y divide-border">
-                {linkedOrders.map((order) => (
+            <div className="space-y-4">
+              {/* Filter & Sort Controls */}
+              <div className="rounded-lg border border-border bg-surface-2/50 p-3.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+                <div>
+                  <label
+                    htmlFor="manager-order-search"
+                    className="block text-[11px] font-semibold uppercase tracking-[0.04em] text-muted mb-1"
+                  >
+                    Search
+                  </label>
+                  <Input
+                    id="manager-order-search"
+                    type="search"
+                    value={orderSearch}
+                    onChange={(e) => setOrderSearch(e.target.value)}
+                    placeholder="Search by ASIN, product, or brand..."
+                    leftIcon={<Search className="w-3.5 h-3.5" />}
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="manager-order-brand"
+                    className="block text-[11px] font-semibold uppercase tracking-[0.04em] text-muted mb-1"
+                  >
+                    Brand
+                  </label>
+                  <Select
+                    id="manager-order-brand"
+                    value={orderBrandFilter}
+                    onChange={(e) => setOrderBrandFilter(e.target.value)}
+                  >
+                    <option value="">All Brands</option>
+                    {orderBrandOptions.map((brand) => (
+                      <option key={brand} value={brand}>
+                        {brand}
+                      </option>
+                    ))}
+                  </Select>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="manager-order-status"
+                    className="block text-[11px] font-semibold uppercase tracking-[0.04em] text-muted mb-1"
+                  >
+                    Status
+                  </label>
+                  <Select
+                    id="manager-order-status"
+                    value={orderStatusFilter}
+                    onChange={(e) => setOrderStatusFilter(e.target.value)}
+                  >
+                    <option value="">All Statuses</option>
+                    <option value="pending">Pending</option>
+                    <option value="approved">Approved Phase 1</option>
+                    <option value="completed_unpaid">Completed (Unpaid)</option>
+                    <option value="paid">Paid</option>
+                    <option value="rejected_p1">Phase 1 Rejected</option>
+                    <option value="rejected_p2">Phase 2 Rejected</option>
+                  </Select>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="manager-order-sort"
+                    className="block text-[11px] font-semibold uppercase tracking-[0.04em] text-muted mb-1"
+                  >
+                    Sort By
+                  </label>
+                  <Select
+                    id="manager-order-sort"
+                    value={orderSortBy}
+                    onChange={(e) =>
+                      setOrderSortBy(
+                        e.target.value as
+                          | "latest"
+                          | "oldest"
+                          | "amount_desc"
+                          | "amount_asc"
+                          | "near_expiry"
+                      )
+                    }
+                  >
+                    <option value="latest">Latest First</option>
+                    <option value="oldest">Date (Oldest First)</option>
+                    <option value="amount_desc">Amount: High to Low</option>
+                    <option value="amount_asc">Amount: Low to High</option>
+                    <option value="near_expiry">Near Expiry (90d)</option>
+                  </Select>
+                </div>
+              </div>
+
+              {hasOrderFilters && (
+                <div className="flex justify-end">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      setOrderSearch("");
+                      setOrderBrandFilter("");
+                      setOrderStatusFilter("");
+                      setOrderSortBy("latest");
+                    }}
+                  >
+                    Reset filters
+                  </Button>
+                </div>
+              )}
+
+              {filteredLinkedOrders.length === 0 ? (
+                <EmptyState
+                  title="No matching orders"
+                  description="Try clearing or adjusting your filters."
+                />
+              ) : (
+                <div className="rounded-lg border border-border overflow-hidden">
+                  {/* Mobile Cards */}
+                  <div className="md:hidden divide-y divide-border">
+                    {filteredLinkedOrders.map((order) => (
                   <div key={order.id} className="p-4 space-y-2.5">
                     <div className="flex items-start justify-between gap-2">
                       <div className="space-y-1 min-w-0">
@@ -645,7 +868,7 @@ export default function ManagerManager({
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border bg-surface">
-                    {linkedOrders.map((order) => (
+                    {filteredLinkedOrders.map((order) => (
                       <tr key={order.id} className="hover:bg-surface-2/60">
                         <td className="px-4 py-3 whitespace-nowrap">
                           <AsinPill asin={order.asin} />
@@ -694,6 +917,8 @@ export default function ManagerManager({
                   </tbody>
                 </table>
               </div>
+            </div>
+              )}
             </div>
           )}
         </div>

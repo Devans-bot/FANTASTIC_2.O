@@ -19,6 +19,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { logBuyerEvent } from "@/lib/buyer-log";
+import { triggerSheetSync } from "@/lib/sheet-sync-client";
 import { formatDate, formatINR } from "@/lib/format";
 import { submitPhase2Order } from "@/lib/queries/buyer";
 import {
@@ -150,6 +151,7 @@ export default function ReadOnlyOrderView({
         phase2_submitted_at: phase2SubmittedAt,
       }));
       setSuccess("Phase 2 submitted! Waiting for admin Phase 2 review.");
+      triggerSheetSync(order.id, "phase2_submitted");
       void logBuyerEvent(supabase, {
         eventType: "order_submitted_phase2",
         buyerId: order.buyer_id,
@@ -459,6 +461,12 @@ export default function ReadOnlyOrderView({
                 <dt className="text-muted">Contact Number</dt>
                 <dd className="mt-0.5 font-medium font-mono text-foreground">
                   {order.contact_number}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-muted">Order ID</dt>
+                <dd className="mt-0.5 font-medium font-mono text-foreground">
+                  {order.order_number || "—"}
                 </dd>
               </div>
               <div className="sm:col-span-2">

@@ -18,24 +18,52 @@ export async function POST(
     const body = await request.json().catch(() => ({}));
     const deliverables =
       typeof body?.deliverables === "string" ? body.deliverables.trim() : "";
+    const orderNumber =
+      typeof body?.orderNumber === "string" ? body.orderNumber.trim() : "";
 
-    if (
-      !ALLOWED_DELIVERABLES.includes(
-        deliverables as (typeof ALLOWED_DELIVERABLES)[number]
-      )
-    ) {
-      return NextResponse.json(
-        { error: "Invalid deliverables value." },
-        { status: 400 }
-      );
+    const updates: Record<string, string> = {};
+
+    if (deliverables) {
+      if (
+        !ALLOWED_DELIVERABLES.includes(
+          deliverables as (typeof ALLOWED_DELIVERABLES)[number]
+        )
+      ) {
+        return NextResponse.json(
+          { error: "Invalid deliverables value." },
+          { status: 400 }
+        );
+      }
+      updates.deliverables = deliverables;
+    }
+
+    if (orderNumber) {
+      updates.order_number = orderNumber;
+    }
+
+    if (Object.keys(updates).length === 0) {
+      return NextResponse.json({ ok: true });
     }
 
     const adminSupabase = createAdminClient();
-    const { error } = await adminSupabase
+    let { error } = await adminSupabase
       .from("orders")
-      .update({ deliverables })
+      .update(updates)
       .eq("id", orderId)
       .eq("buyer_id", auth.userId);
+
+    // Fallback if order_number column hasn't been added yet
+    if (
+      (error?.code === "42703" || error?.code === "PGRST204") &&
+      updates.deliverables
+    ) {
+      const fallback = await adminSupabase
+        .from("orders")
+        .update({ deliverables: updates.deliverables })
+        .eq("id", orderId)
+        .eq("buyer_id", auth.userId);
+      error = fallback.error;
+    }
 
     if (error && error.code !== "42703" && error.code !== "PGRST204") {
       return NextResponse.json({ error: error.message }, { status: 500 });
@@ -46,7 +74,7 @@ export async function POST(
     return NextResponse.json(
       {
         error:
-          err instanceof Error ? err.message : "Failed to save deliverables.",
+          err instanceof Error ? err.message : "Failed to save order metadata.",
       },
       { status: 500 }
     );

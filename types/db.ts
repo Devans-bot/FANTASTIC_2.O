@@ -138,6 +138,7 @@ export interface Order {
   profile_name: string;
   order_amount: number;
   contact_number: string;
+  order_number?: string | null;
   order_link: string;
   order_id_screenshot_path: string;
   delivered_screenshot_path: string | null;
@@ -194,6 +195,7 @@ export interface BuyerOrderDetail {
   profile_name: string;
   order_amount: number;
   contact_number: string;
+  order_number?: string | null;
   order_link: string;
   order_id_screenshot_path: string;
   signedScreenshotUrl: string | null;
@@ -243,6 +245,7 @@ export interface AdminOrderItem {
   profile_name: string;
   order_amount: number;
   contact_number: string | null;
+  order_number?: string | null;
   order_link: string;
   order_id_screenshot_path: string;
   delivered_screenshot_path: string | null;

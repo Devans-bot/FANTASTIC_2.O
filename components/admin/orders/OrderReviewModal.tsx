@@ -16,6 +16,7 @@ import { AsinPill } from "@/components/ui/data-table";
 import { Dialog } from "@/components/ui/dialog";
 import { logStaffActivity } from "@/lib/audit";
 import { logBuyerEvent } from "@/lib/buyer-log";
+import { triggerSheetSync } from "@/lib/sheet-sync-client";
 import { formatDate, formatINR } from "@/lib/format";
 import {
   approvePhase1Order,
@@ -170,6 +171,7 @@ export default function OrderReviewModal({
       orderAmount: order.order_amount,
       details: "Phase 1 form approved — Phase 2 unlocked",
     });
+    triggerSheetSync(order.id, "phase1_approved");
     onApproved(order.id, approvedAt);
   };
 
@@ -238,6 +240,7 @@ export default function OrderReviewModal({
       orderAmount: order.order_amount,
       details: "Order marked as Paid",
     });
+    triggerSheetSync(order.id, "paid");
     setConfirmPaid(false);
     onPaid?.(order.id, paidAt);
   };
@@ -247,7 +250,7 @@ export default function OrderReviewModal({
       <Dialog
         open={Boolean(order)}
         onClose={onClose}
-        disableEscape={busy || Boolean(zoomUrl) || confirmReject}
+        disableEscape={busy || Boolean(zoomUrl) || confirmReject || confirmPaid}
         labelledBy="review-order-title"
         className="max-w-4xl max-h-[90vh] flex flex-col overflow-hidden"
       >
@@ -430,6 +433,12 @@ export default function OrderReviewModal({
                     </dd>
                   </div>
                 )}
+                <div>
+                  <dt className="text-xs text-muted">Order ID</dt>
+                  <dd className="font-medium font-mono text-foreground mt-0.5">
+                    {order.order_number || "—"}
+                  </dd>
+                </div>
                 <div className="sm:col-span-2">
                   <dt className="text-xs text-muted">Order Link</dt>
                   <dd className="mt-0.5 break-all">
@@ -541,37 +550,6 @@ export default function OrderReviewModal({
               )}
             </div>
           </div>
-
-          {confirmPaid && (
-            <div className="rounded-md bg-emerald-500/10 border border-emerald-600/30 p-4 space-y-3">
-              <p className="text-sm font-semibold text-emerald-800 dark:text-emerald-300">
-                Are you sure you want to mark this order as Paid?
-              </p>
-              <p className="text-xs text-emerald-800/90 dark:text-emerald-300/90">
-                Changes cannot be reverted. Once marked paid, this submission
-                will receive a permanent PAID watermark and move to the Paid
-                tab.
-              </p>
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  variant="primary"
-                  size="sm"
-                  loading={busy}
-                  onClick={handleMarkPaid}
-                >
-                  Proceed &amp; Mark Paid
-                </Button>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  disabled={busy}
-                  onClick={() => setConfirmPaid(false)}
-                >
-                  Cancel
-                </Button>
-              </div>
-            </div>
-          )}
         </div>
 
         {/* Footer Actions */}
@@ -636,6 +614,97 @@ export default function OrderReviewModal({
                 Mark Paid
               </Button>
             )}
+        </div>
+      </Dialog>
+
+      {/* Dedicated Mark Paid Confirmation Popup */}
+      <Dialog
+        open={confirmPaid}
+        onClose={() => {
+          if (!busy) {
+            setConfirmPaid(false);
+            setError(null);
+          }
+        }}
+        disableEscape={busy}
+        labelledBy="mark-paid-popup-title"
+        className="max-w-md overflow-hidden"
+      >
+        <div className="flex items-start justify-between gap-3 px-6 py-4 border-b border-border">
+          <div className="space-y-1">
+            <h3
+              id="mark-paid-popup-title"
+              className="text-base font-semibold text-foreground"
+            >
+              Confirm Mark as Paid
+            </h3>
+            <div className="flex items-center gap-2 text-xs text-muted">
+              <AsinPill asin={order.asin} />
+              <span className="truncate">{order.brand_name}</span>
+              <span className="font-mono font-semibold text-foreground">
+                · {formatINR(order.order_amount)}
+              </span>
+            </div>
+          </div>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              setConfirmPaid(false);
+              setError(null);
+            }}
+            aria-label="Close mark paid dialog"
+            className="text-muted hover:text-foreground p-1 rounded-sm hover:bg-surface-2"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        <div className="p-6 space-y-3">
+          {error && (
+            <div
+              role="alert"
+              className="flex items-start gap-2 rounded-md bg-danger-soft border border-danger/30 px-3.5 py-2.5 text-sm text-danger"
+            >
+              <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          <p className="text-sm font-medium text-foreground">
+            Are you sure you want to mark this order as Paid?
+          </p>
+          <p className="text-xs text-muted">
+            Changes cannot be reverted. Once marked paid, this order will get a
+            permanent green <strong>PAID</strong> watermark, move to{" "}
+            <strong>Status → Paid</strong>, and show as <strong>Paid</strong> on
+            the buyer&apos;s dashboard.
+          </p>
+        </div>
+
+        <div className="px-6 py-4 border-t border-border bg-surface-2/50 flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={busy}
+            onClick={() => {
+              setConfirmPaid(false);
+              setError(null);
+            }}
+            className="w-full sm:w-auto"
+          >
+            Cancel
+          </Button>
+          <Button
+            type="button"
+            variant="primary"
+            loading={busy}
+            onClick={handleMarkPaid}
+            className="w-full sm:w-auto"
+          >
+            {!busy && <CheckCircle2 className="w-4 h-4" />}
+            Proceed &amp; Mark Paid
+          </Button>
         </div>
       </Dialog>
 

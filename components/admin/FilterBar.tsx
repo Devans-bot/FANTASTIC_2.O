@@ -85,8 +85,17 @@ export default function FilterBar({
         if (onlyApprovedPhase1 && !approvedPhase1Set.has(order.id)) {
           return false;
         }
-        if (q && !order.asin.toLowerCase().includes(q)) {
-          return false;
+        if (q) {
+          const asinMatch = order.asin.toLowerCase().includes(q);
+          const productMatch = (order.products?.name ?? "")
+            .toLowerCase()
+            .includes(q);
+          const brandMatch = (order.products?.brands?.name ?? "")
+            .toLowerCase()
+            .includes(q);
+          if (!asinMatch && !productMatch && !brandMatch) {
+            return false;
+          }
         }
         if (selectedBrandId && brandId !== selectedBrandId) {
           return false;
@@ -158,14 +167,15 @@ export default function FilterBar({
             htmlFor="filter-asin"
             className="block text-[12px] font-semibold uppercase tracking-[0.04em] text-muted mb-1.5"
           >
-            Search ASIN
+            Search
           </label>
           <Input
             id="filter-asin"
             type="search"
             value={asinSearch}
             onChange={(e) => setAsinSearch(e.target.value)}
-            placeholder="Search by ASIN..."
+            placeholder="Search by ASIN, product, or brand..."
+            aria-label="Search by ASIN, product, or brand"
             leftIcon={<Search className="w-4 h-4" />}
           />
         </div>

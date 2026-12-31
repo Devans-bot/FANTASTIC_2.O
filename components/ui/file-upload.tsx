@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { AlertCircle, Upload, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { validateScreenshotFile } from "@/lib/storage";
 
@@ -33,6 +35,7 @@ export function FileUpload({
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [localError, setLocalError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
+  const [confirmRemove, setConfirmRemove] = useState(false);
 
   useEffect(() => {
     if (!file) {
@@ -102,10 +105,7 @@ export function FileUpload({
             <button
               type="button"
               disabled={disabled}
-              onClick={() => {
-                setLocalError(null);
-                onChange(null);
-              }}
+              onClick={() => setConfirmRemove(true)}
               className="inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-semibold text-danger bg-danger-soft hover:opacity-90 disabled:opacity-50 flex-shrink-0 min-h-[36px]"
             >
               <X className="w-3.5 h-3.5" /> Remove
@@ -172,6 +172,51 @@ export function FileUpload({
           <span>{displayError}</span>
         </p>
       )}
+
+      <Dialog
+        open={confirmRemove}
+        onClose={() => setConfirmRemove(false)}
+        labelledBy={`remove-file-title-${id}`}
+        className="max-w-sm overflow-hidden"
+      >
+        <div className="p-6 space-y-4">
+          <h3
+            id={`remove-file-title-${id}`}
+            className="text-base font-semibold text-foreground"
+          >
+            Remove Screenshot?
+          </h3>
+          <p className="text-sm text-muted">
+            Are you sure you want to remove{" "}
+            <span className="font-semibold text-foreground">
+              {file?.name ?? label}
+            </span>
+            ?
+          </p>
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => setConfirmRemove(false)}
+              className="w-full sm:w-auto"
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={() => {
+                setConfirmRemove(false);
+                setLocalError(null);
+                onChange(null);
+              }}
+              className="w-full sm:w-auto"
+            >
+              Confirm Remove
+            </Button>
+          </div>
+        </div>
+      </Dialog>
     </div>
   );
 }

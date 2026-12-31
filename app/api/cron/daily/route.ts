@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { isEmailConfigured, sendPhase2ReminderEmail } from "@/lib/email";
+import { deleteOrdersFromSheet } from "@/lib/sheet-sync";
 import { SCREENSHOT_BUCKET } from "@/lib/storage";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -167,6 +168,7 @@ async function runDailyJobs() {
       expiryErrors.push(`Order delete error: ${deleteErr.message}`);
     } else {
       expiredOrdersDeleted = orderIdsToDelete.length;
+      await deleteOrdersFromSheet(orderIdsToDelete);
     }
   }
 

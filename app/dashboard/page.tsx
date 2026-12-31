@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { AlertCircle, Plus } from "lucide-react";
-import MessageBox from "@/components/buyer/MessageBox";
 import OrderTabs from "@/components/buyer/OrderTabs";
 import PageHeader from "@/components/layout/PageHeader";
 import { buttonClasses } from "@/components/ui/button";
@@ -34,8 +33,6 @@ export default async function BuyerDashboardPage() {
           </Link>
         }
       />
-
-      <MessageBox orders={orders} />
 
       {error ? (
         <div

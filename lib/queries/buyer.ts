@@ -170,7 +170,7 @@ export async function getMyOrder(
   const phase2Columns =
     "delivered_screenshot_path, live_review_screenshot_path, live_review_link, seller_feedback_screenshot_path, phase2_submitted_at";
   const rejectionColumns =
-    "rejected_phase, rejected_at, rejection_note, deliverables, is_paid, paid_at";
+    "rejected_phase, rejected_at, rejection_note, deliverables, order_number, is_paid, paid_at";
 
   let { data, error } = await supabase
     .from("orders")
@@ -236,6 +236,7 @@ export async function getMyOrder(
       profile_name: row.profile_name,
       order_amount: Number(row.order_amount ?? 0),
       contact_number: row.contact_number,
+      order_number: row.order_number ?? null,
       order_link: row.order_link,
       order_id_screenshot_path: row.order_id_screenshot_path,
       signedScreenshotUrl,

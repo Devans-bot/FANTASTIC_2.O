@@ -383,7 +383,7 @@ export async function fetchAdminOrders(
   const phase2Columns =
     "delivered_screenshot_path, live_review_screenshot_path, live_review_link, seller_feedback_screenshot_path, phase2_submitted_at";
   const paidExpiryColumns =
-    "is_paid, paid_at, expires_at, rejected_phase, rejected_at, rejection_note, deliverables";
+    "is_paid, paid_at, expires_at, rejected_phase, rejected_at, rejection_note, deliverables, order_number";
 
   let query = supabase
     .from("orders")
@@ -503,6 +503,7 @@ export async function fetchAdminOrders(
       profile_name: row.profile_name,
       order_amount: Number(row.order_amount ?? 0),
       contact_number: includeBuyerContact ? (row.contact_number ?? null) : null,
+      order_number: row.order_number ?? null,
       order_link: row.order_link,
       order_id_screenshot_path: row.order_id_screenshot_path,
       delivered_screenshot_path: row.delivered_screenshot_path ?? null,
@@ -549,7 +550,7 @@ export async function fetchOrdersByAsinOrderId(
   const phase2Columns =
     "delivered_screenshot_path, live_review_screenshot_path, live_review_link, seller_feedback_screenshot_path, phase2_submitted_at";
   const paidExpiryColumns =
-    "is_paid, paid_at, expires_at, rejected_phase, rejected_at, rejection_note, deliverables";
+    "is_paid, paid_at, expires_at, rejected_phase, rejected_at, rejection_note, deliverables, order_number";
 
   let { data, error } = await supabase
     .from("orders")
@@ -618,6 +619,7 @@ export async function fetchOrdersByAsinOrderId(
       profile_name: row.profile_name,
       order_amount: Number(row.order_amount ?? 0),
       contact_number: includeBuyerContact ? (row.contact_number ?? null) : null,
+      order_number: row.order_number ?? null,
       order_link: row.order_link,
       order_id_screenshot_path: row.order_id_screenshot_path,
       delivered_screenshot_path: row.delivered_screenshot_path ?? null,
@@ -1145,7 +1147,7 @@ export async function fetchOrdersByManagerId(
   const phase2Columns =
     "delivered_screenshot_path, live_review_screenshot_path, live_review_link, seller_feedback_screenshot_path, phase2_submitted_at";
   const paidExpiryColumns =
-    "is_paid, paid_at, expires_at, rejected_phase, rejected_at, rejection_note, deliverables";
+    "is_paid, paid_at, expires_at, rejected_phase, rejected_at, rejection_note, deliverables, order_number";
 
   let { data, error } = await supabase
     .from("orders")
@@ -1204,6 +1206,7 @@ export async function fetchOrdersByManagerId(
       profile_name: row.profile_name,
       order_amount: Number(row.order_amount ?? 0),
       contact_number: includeBuyerContact ? (row.contact_number ?? null) : null,
+      order_number: row.order_number ?? null,
       order_link: row.order_link,
       order_id_screenshot_path: row.order_id_screenshot_path,
       delivered_screenshot_path: row.delivered_screenshot_path ?? null,

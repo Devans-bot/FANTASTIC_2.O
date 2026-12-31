@@ -10,6 +10,7 @@ import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { logBuyerEvent } from "@/lib/buyer-log";
+import { triggerSheetSync } from "@/lib/sheet-sync-client";
 import {
   getOpenAsinsByBrand,
   getProductsByBrand,
@@ -52,6 +53,7 @@ export default function OrderForm({
   const [orderAmount, setOrderAmount] = useState("");
   const [managerId, setManagerId] = useState("");
   const [contactNumber, setContactNumber] = useState("");
+  const [orderNumber, setOrderNumber] = useState("");
   const [orderLink, setOrderLink] = useState("");
   const [screenshotFile, setScreenshotFile] = useState<File | null>(null);
 
@@ -182,6 +184,9 @@ export default function OrderForm({
     if (!CONTACT_REGEX.test(contactNumber.trim())) {
       errs.contactNumber = "Contact Number must be 7 to 15 digits only.";
     }
+    if (!orderNumber.trim()) {
+      errs.orderNumber = "Order ID is required.";
+    }
     const trimmedLink = orderLink.trim();
     if (
       !trimmedLink.startsWith("http://") &&
@@ -207,6 +212,7 @@ export default function OrderForm({
     orderAmount,
     managerId,
     contactNumber,
+    orderNumber,
     orderLink,
     screenshotFile,
   ]);
@@ -265,8 +271,13 @@ export default function OrderForm({
       await fetch(`/api/orders/${result.order_id}/deliverables`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ deliverables }),
+        body: JSON.stringify({
+          deliverables,
+          orderNumber: orderNumber.trim(),
+        }),
       }).catch(() => {});
+
+      triggerSheetSync(result.order_id, "phase1_submitted");
 
       const selectedAsin = openAsins.find((a) => a.id === asinOrderId);
       const selectedBrand = brands.find((b) => b.id === brandId);
@@ -659,6 +670,26 @@ export default function OrderForm({
                   onBlur={() => markTouched("contactNumber")}
                   onChange={(e) => setContactNumber(e.target.value)}
                   placeholder="7 to 15 digits"
+                  className="font-mono"
+                />
+              </FormField>
+
+              <FormField
+                id="order-number"
+                label="Order ID"
+                required
+                error={touched.orderNumber ? fieldErrors.orderNumber : null}
+                className="sm:col-span-2"
+              >
+                <Input
+                  id="order-number"
+                  type="text"
+                  required
+                  error={Boolean(touched.orderNumber && fieldErrors.orderNumber)}
+                  value={orderNumber}
+                  onBlur={() => markTouched("orderNumber")}
+                  onChange={(e) => setOrderNumber(e.target.value)}
+                  placeholder="e.g. 404-1234567-8901234"
                   className="font-mono"
                 />
               </FormField>
