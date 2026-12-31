@@ -6,8 +6,8 @@ interface LogoProps {
 export function LogoMark({ className = "" }: { className?: string }) {
   return (
     <svg
-      width="32"
-      height="32"
+      width="24"
+      height="24"
       viewBox="0 0 32 32"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
@@ -33,9 +33,9 @@ export default function Logo({ variant = "full", className = "" }: LogoProps) {
   }
 
   return (
-    <span className={`inline-flex items-center gap-2.5 ${className}`}>
+    <span className={`inline-flex items-center gap-2 ${className}`}>
       <LogoMark />
-      <span className="text-[18px] leading-none tracking-[-0.02em] select-none">
+      <span className="text-[13.5px] leading-none tracking-[-0.02em] select-none">
         <span className="font-semibold text-foreground">Fantastic</span>
         <span className="font-medium text-muted">_2.O</span>
       </span>

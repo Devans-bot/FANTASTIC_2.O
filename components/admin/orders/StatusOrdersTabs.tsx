@@ -128,28 +128,34 @@ export default function StatusOrdersTabs({
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="overflow-x-auto no-scrollbar">
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-border">
+        <div className="overflow-x-auto no-scrollbar -mb-px">
           <div
             role="tablist"
             aria-label="Order status categories"
-            className="inline-flex items-center gap-1 rounded-lg bg-surface-2 p-1.5 border border-border min-w-full sm:min-w-0"
+            className="flex items-center gap-1 min-w-max"
           >
             <button
               type="button"
               role="tab"
               aria-selected={subTab === "approved"}
               onClick={() => setSubTab("approved")}
-              className={`flex-1 sm:flex-initial whitespace-nowrap px-4 py-2 rounded-md text-[15px] font-semibold transition-all duration-150 min-h-[40px] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+              className={`inline-flex items-center gap-2 whitespace-nowrap px-4 py-3 text-sm border-b-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-t-sm ${
                 subTab === "approved"
-                  ? "bg-surface text-foreground border border-border shadow-sm"
-                  : "border border-transparent text-muted hover:text-foreground hover:bg-surface/50"
+                  ? "border-accent text-accent font-semibold"
+                  : "border-transparent text-muted font-medium hover:text-foreground hover:border-border-strong"
               }`}
             >
-              Approved{" "}
-              <span className="font-mono text-xs text-muted ml-1">
-                ({allApprovedOrders.length})
+              <span>Approved</span>
+              <span
+                className={`inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-mono tabular-nums ${
+                  subTab === "approved"
+                    ? "bg-accent-soft text-accent font-semibold"
+                    : "bg-surface-2 text-muted"
+                }`}
+              >
+                {allApprovedOrders.length}
               </span>
             </button>
 
@@ -158,15 +164,21 @@ export default function StatusOrdersTabs({
               role="tab"
               aria-selected={subTab === "paid"}
               onClick={() => setSubTab("paid")}
-              className={`flex-1 sm:flex-initial whitespace-nowrap px-4 py-2 rounded-md text-[15px] font-semibold transition-all duration-150 min-h-[40px] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+              className={`inline-flex items-center gap-2 whitespace-nowrap px-4 py-3 text-sm border-b-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-t-sm ${
                 subTab === "paid"
-                  ? "bg-surface text-foreground border border-border shadow-sm"
-                  : "border border-transparent text-muted hover:text-foreground hover:bg-surface/50"
+                  ? "border-accent text-accent font-semibold"
+                  : "border-transparent text-muted font-medium hover:text-foreground hover:border-border-strong"
               }`}
             >
-              Paid{" "}
-              <span className="font-mono text-xs text-muted ml-1">
-                ({paidOrders.length})
+              <span>Paid</span>
+              <span
+                className={`inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-mono tabular-nums ${
+                  subTab === "paid"
+                    ? "bg-accent-soft text-accent font-semibold"
+                    : "bg-surface-2 text-muted"
+                }`}
+              >
+                {paidOrders.length}
               </span>
             </button>
 
@@ -175,15 +187,21 @@ export default function StatusOrdersTabs({
               role="tab"
               aria-selected={subTab === "rejected"}
               onClick={() => setSubTab("rejected")}
-              className={`flex-1 sm:flex-initial whitespace-nowrap px-4 py-2 rounded-md text-[15px] font-semibold transition-all duration-150 min-h-[40px] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+              className={`inline-flex items-center gap-2 whitespace-nowrap px-4 py-3 text-sm border-b-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-t-sm ${
                 subTab === "rejected"
-                  ? "bg-surface text-foreground border border-border shadow-sm"
-                  : "border border-transparent text-muted hover:text-foreground hover:bg-surface/50"
+                  ? "border-accent text-accent font-semibold"
+                  : "border-transparent text-muted font-medium hover:text-foreground hover:border-border-strong"
               }`}
             >
-              Rejected{" "}
-              <span className="font-mono text-xs text-muted ml-1">
-                ({rejectedOrders.length})
+              <span>Rejected</span>
+              <span
+                className={`inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-mono tabular-nums ${
+                  subTab === "rejected"
+                    ? "bg-accent-soft text-accent font-semibold"
+                    : "bg-surface-2 text-muted"
+                }`}
+              >
+                {rejectedOrders.length}
               </span>
             </button>
           </div>
@@ -191,7 +209,7 @@ export default function StatusOrdersTabs({
 
         {/* Sub-filter dropdown for Approved */}
         {subTab === "approved" && (
-          <div className="sm:w-64">
+          <div className="pb-2.5 sm:w-64">
             <Select
               aria-label="Filter approved orders by phase"
               value={approvedFilter}
@@ -214,7 +232,7 @@ export default function StatusOrdersTabs({
 
         {/* Sub-filter dropdown for Rejected */}
         {subTab === "rejected" && (
-          <div className="sm:w-64">
+          <div className="pb-2.5 sm:w-64">
             <Select
               aria-label="Filter rejected orders by phase"
               value={rejectedFilter}

@@ -239,27 +239,33 @@ export default function EmployeeManager({
       <Toast message={toast} tone="success" onDismiss={() => setToast(null)} />
 
       {/* Sub-tabs: Team | Activity Log */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-border">
         <div
           role="tablist"
           aria-label="Employees sections"
-          className="inline-flex items-center gap-1 rounded-lg bg-surface-2 p-1.5 border border-border w-full sm:w-auto"
+          className="flex items-center gap-1 -mb-px overflow-x-auto no-scrollbar"
         >
           <button
             type="button"
             role="tab"
             aria-selected={activeTab === "team"}
             onClick={() => setActiveTab("team")}
-            className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 whitespace-nowrap px-4 py-2 rounded-md text-[14px] font-semibold transition-all duration-150 min-h-[38px] ${
+            className={`inline-flex items-center gap-2 whitespace-nowrap px-4 py-2.5 text-sm border-b-2 transition-colors ${
               activeTab === "team"
-                ? "bg-surface text-foreground border border-border shadow-sm"
-                : "border border-transparent text-muted hover:text-foreground hover:bg-surface/50"
+                ? "border-accent text-accent font-semibold"
+                : "border-transparent text-muted font-medium hover:text-foreground hover:border-border-strong"
             }`}
           >
             <Users className="w-4 h-4" />
             Team
-            <span className="font-mono text-xs text-muted">
-              ({employees.length})
+            <span
+              className={`inline-flex items-center justify-center rounded-full px-2 py-0.5 text-[11px] font-mono tabular-nums ${
+                activeTab === "team"
+                  ? "bg-accent-soft text-accent"
+                  : "bg-surface-2 text-muted"
+              }`}
+            >
+              {employees.length}
             </span>
           </button>
 
@@ -268,32 +274,40 @@ export default function EmployeeManager({
             role="tab"
             aria-selected={activeTab === "activity"}
             onClick={() => setActiveTab("activity")}
-            className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 whitespace-nowrap px-4 py-2 rounded-md text-[14px] font-semibold transition-all duration-150 min-h-[38px] ${
+            className={`inline-flex items-center gap-2 whitespace-nowrap px-4 py-2.5 text-sm border-b-2 transition-colors ${
               activeTab === "activity"
-                ? "bg-surface text-foreground border border-border shadow-sm"
-                : "border border-transparent text-muted hover:text-foreground hover:bg-surface/50"
+                ? "border-accent text-accent font-semibold"
+                : "border-transparent text-muted font-medium hover:text-foreground hover:border-border-strong"
             }`}
           >
             <Activity className="w-4 h-4" />
             Activity Log
-            <span className="font-mono text-xs text-muted">
-              ({logs.length})
+            <span
+              className={`inline-flex items-center justify-center rounded-full px-2 py-0.5 text-[11px] font-mono tabular-nums ${
+                activeTab === "activity"
+                  ? "bg-accent-soft text-accent"
+                  : "bg-surface-2 text-muted"
+              }`}
+            >
+              {logs.length}
             </span>
           </button>
         </div>
 
         {activeTab === "team" && (
-          <Button
-            variant="primary"
-            onClick={() => {
-              setInviteError(null);
-              setInviteOpen(true);
-            }}
-            className="w-full sm:w-auto"
-          >
-            <UserPlus className="w-4 h-4" />
-            Invite New Employee
-          </Button>
+          <div className="pb-2.5">
+            <Button
+              variant="primary"
+              onClick={() => {
+                setInviteError(null);
+                setInviteOpen(true);
+              }}
+              className="w-full sm:w-auto"
+            >
+              <UserPlus className="w-4 h-4" />
+              Invite New Employee
+            </Button>
+          </div>
         )}
       </div>
 
@@ -324,21 +338,21 @@ export default function EmployeeManager({
                         </p>
 
                         {empStatus === "active" && (
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-success-soft border border-success/30 px-2.5 py-0.5 text-[11px] font-semibold text-success">
+                            <span className="w-1.5 h-1.5 rounded-full bg-success" />
                             Active
                           </span>
                         )}
 
                         {empStatus === "joined" && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft border border-border px-2 py-0.5 text-[11px] font-semibold text-accent">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft border border-border px-2.5 py-0.5 text-[11px] font-semibold text-accent">
                             <UserCheck className="w-3 h-3" />
                             Joined
                           </span>
                         )}
 
                         {empStatus === "invited" && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-400">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-warning-soft border border-warning/30 px-2.5 py-0.5 text-[11px] font-semibold text-warning">
                             <Mail className="w-3 h-3" />
                             Invited
                           </span>
@@ -414,7 +428,7 @@ export default function EmployeeManager({
             </div>
           )}
 
-          <div className="bg-surface rounded-lg border border-border p-4 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+          <div className="bg-surface rounded-lg border border-border p-5 grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
             <div>
               <label
                 htmlFor="log-search"

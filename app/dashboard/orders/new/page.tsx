@@ -31,24 +31,26 @@ export default async function NewBuyerOrderPage() {
     managersRes.error;
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
-      <PageHeader
-        title="Add New Order"
-        subtitle="Enter the order information below to submit it for approval."
-        actions={
-          <Link
-            href="/dashboard"
-            className="inline-flex items-center text-sm font-medium text-accent hover:text-accent-hover min-h-[40px]"
-          >
-            <ArrowLeft className="w-4 h-4 mr-1" /> Back to Dashboard
-          </Link>
-        }
-      />
+    <div className="max-w-4xl mx-auto space-y-8">
+      <div className="space-y-4">
+        <Link
+          href="/dashboard"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-accent transition-colors"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          Back to Dashboard
+        </Link>
+
+        <PageHeader
+          title="New Order"
+          subtitle="Complete Phase 1 order details below and submit for review."
+        />
+      </div>
 
       {error ? (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-md bg-danger-soft border border-danger/30 px-4 py-3 text-sm text-danger"
+          className="flex items-start gap-2.5 rounded-lg bg-danger-soft border border-danger/30 px-5 py-4 text-sm text-danger"
         >
           <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
           <span>Failed to load order options: {error}</span>

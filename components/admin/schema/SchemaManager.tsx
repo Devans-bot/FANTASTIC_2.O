@@ -660,7 +660,7 @@ export default function SchemaManager({
   })();
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {/* Header */}
       <PageHeader
         title="Form Data Editor"
@@ -681,21 +681,21 @@ export default function SchemaManager({
       />
 
       {/* Section Switcher */}
-      <div className="overflow-x-auto no-scrollbar">
+      <div className="border-b border-border overflow-x-auto no-scrollbar">
         <div
           role="tablist"
           aria-label="Form data editor sections"
-          className="inline-flex items-center gap-1 rounded-lg bg-surface-2 p-1.5 border border-border min-w-full sm:min-w-0"
+          className="flex items-center gap-1 -mb-px"
         >
           <button
             type="button"
             role="tab"
             aria-selected={editorTab === "catalog"}
             onClick={() => setEditorTab("catalog")}
-            className={`flex-1 sm:flex-initial whitespace-nowrap px-4 py-2 rounded-md text-[14px] font-semibold transition-all duration-150 min-h-[38px] ${
+            className={`whitespace-nowrap px-4 py-2.5 text-sm border-b-2 transition-colors ${
               editorTab === "catalog"
-                ? "bg-surface text-foreground border border-border shadow-sm"
-                : "border border-transparent text-muted hover:text-foreground hover:bg-surface/50"
+                ? "border-accent text-accent font-semibold"
+                : "border-transparent text-muted font-medium hover:text-foreground hover:border-border-strong"
             }`}
           >
             Brands, Products &amp; ASINs
@@ -705,10 +705,10 @@ export default function SchemaManager({
             role="tab"
             aria-selected={editorTab === "dropdowns"}
             onClick={() => setEditorTab("dropdowns")}
-            className={`flex-1 sm:flex-initial whitespace-nowrap px-4 py-2 rounded-md text-[14px] font-semibold transition-all duration-150 min-h-[38px] ${
+            className={`whitespace-nowrap px-4 py-2.5 text-sm border-b-2 transition-colors ${
               editorTab === "dropdowns"
-                ? "bg-surface text-foreground border border-border shadow-sm"
-                : "border border-transparent text-muted hover:text-foreground hover:bg-surface/50"
+                ? "border-accent text-accent font-semibold"
+                : "border-transparent text-muted font-medium hover:text-foreground hover:border-border-strong"
             }`}
           >
             Buyer Dropdowns (Manager / Deal Type / Platform)

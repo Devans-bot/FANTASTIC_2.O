@@ -38,27 +38,33 @@ export default function ReviewOrdersTabs({
   };
 
   return (
-    <div className="space-y-4">
-      <div className="overflow-x-auto no-scrollbar">
+    <div className="space-y-6">
+      <div className="border-b border-border overflow-x-auto no-scrollbar">
         <div
           role="tablist"
           aria-label="Review phase"
-          className="inline-flex items-center gap-1 rounded-lg bg-surface-2 p-1.5 border border-border min-w-full sm:min-w-0"
+          className="flex items-center gap-1 min-w-max -mb-px"
         >
           <button
             type="button"
             role="tab"
             aria-selected={phaseTab === "phase1"}
             onClick={() => setPhaseTab("phase1")}
-            className={`flex-1 sm:flex-initial whitespace-nowrap px-4 py-2 rounded-md text-[15px] font-semibold transition-all duration-150 min-h-[40px] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+            className={`inline-flex items-center gap-2 whitespace-nowrap px-4 py-3 text-sm border-b-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-t-sm ${
               phaseTab === "phase1"
-                ? "bg-surface text-foreground border border-border shadow-sm"
-                : "border border-transparent text-muted hover:text-foreground hover:bg-surface/50"
+                ? "border-accent text-accent font-semibold"
+                : "border-transparent text-muted font-medium hover:text-foreground hover:border-border-strong"
             }`}
           >
-            Phase 1 Review{" "}
-            <span className="font-mono text-xs text-muted ml-1">
-              ({phase1Orders.length})
+            <span>Phase 1 Review</span>
+            <span
+              className={`inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-mono tabular-nums ${
+                phaseTab === "phase1"
+                  ? "bg-accent-soft text-accent font-semibold"
+                  : "bg-surface-2 text-muted"
+              }`}
+            >
+              {phase1Orders.length}
             </span>
           </button>
 
@@ -67,15 +73,21 @@ export default function ReviewOrdersTabs({
             role="tab"
             aria-selected={phaseTab === "phase2"}
             onClick={() => setPhaseTab("phase2")}
-            className={`flex-1 sm:flex-initial whitespace-nowrap px-4 py-2 rounded-md text-[15px] font-semibold transition-all duration-150 min-h-[40px] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+            className={`inline-flex items-center gap-2 whitespace-nowrap px-4 py-3 text-sm border-b-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-t-sm ${
               phaseTab === "phase2"
-                ? "bg-surface text-foreground border border-border shadow-sm"
-                : "border border-transparent text-muted hover:text-foreground hover:bg-surface/50"
+                ? "border-accent text-accent font-semibold"
+                : "border-transparent text-muted font-medium hover:text-foreground hover:border-border-strong"
             }`}
           >
-            Phase 2 Review{" "}
-            <span className="font-mono text-xs text-muted ml-1">
-              ({phase2Orders.length})
+            <span>Phase 2 Review</span>
+            <span
+              className={`inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-mono tabular-nums ${
+                phaseTab === "phase2"
+                  ? "bg-accent-soft text-accent font-semibold"
+                  : "bg-surface-2 text-muted"
+              }`}
+            >
+              {phase2Orders.length}
             </span>
           </button>
         </div>

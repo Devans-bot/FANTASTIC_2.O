@@ -15,11 +15,10 @@ export default async function BuyerDashboardPage() {
   const { data: orders, error } = await getMyOrders(supabase);
 
   return (
-    <div className="space-y-6">
-
+    <div className="space-y-8 sm:space-y-10">
       <PageHeader
-        title="Your orders"
-        subtitle="Track your ASIN order submissions and status."
+        title="Orders"
+        subtitle="Track your order submissions, complete Phase 2 details, and monitor payouts."
         actions={
           <Link
             href="/dashboard/orders/new"
@@ -37,13 +36,13 @@ export default async function BuyerDashboardPage() {
       {error ? (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-md bg-danger-soft border border-danger/30 px-4 py-3 text-sm text-danger"
+          className="flex items-start gap-2.5 rounded-lg bg-danger-soft border border-danger/30 px-5 py-4 text-sm text-danger"
         >
           <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
           <span>Failed to load your orders: {error}</span>
         </div>
       ) : (
-        <Suspense fallback={<TableSkeleton rows={4} />}>
+        <Suspense fallback={<TableSkeleton rows={5} />}>
           <OrderTabs orders={orders} />
         </Suspense>
       )}

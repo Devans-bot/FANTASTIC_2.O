@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { AlertCircle, ArrowLeft, CheckCircle2 } from "lucide-react";
 import ReadOnlyOrderView from "@/components/buyer/ReadOnlyOrderView";
 import StatusBadge from "@/components/common/StatusBadge";
+import { Card } from "@/components/ui/card";
 import { AsinPill } from "@/components/ui/data-table";
 import { formatDate } from "@/lib/format";
 import { getMyOrder } from "@/lib/queries/buyer";
@@ -70,26 +71,27 @@ export default async function BuyerOrderDetailPage({
   }
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
-      <div className="flex items-center justify-between gap-4">
+    <div className="max-w-4xl mx-auto space-y-8">
+      <div>
         <Link
           href="/dashboard"
-          className="inline-flex items-center text-sm font-medium text-accent hover:text-accent-hover"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-accent transition-colors"
         >
-          <ArrowLeft className="w-4 h-4 mr-1" /> Back to Dashboard
+          <ArrowLeft className="w-4 h-4" />
+          Back to Dashboard
         </Link>
       </div>
 
-      <div className="bg-surface rounded-lg border border-border p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="space-y-1.5">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.04em] text-muted">
+      <Card className="p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-2">
+          <p className="text-xs font-semibold uppercase tracking-[0.04em] text-muted">
             ASIN Order
           </p>
           <div>
             <AsinPill asin={order.asin} />
           </div>
           <p className="text-sm text-muted">
-            <span className="font-bold text-foreground">
+            <span className="font-semibold text-foreground">
               {order.brand_name}
             </span>{" "}
             · {order.product_wanted_name}
@@ -100,12 +102,12 @@ export default async function BuyerOrderDetailPage({
           label={getStatusLabel(order.status, order.rejected_phase, order.is_paid)}
           variant={getStatusVariant(order.status, order.is_paid)}
         />
-      </div>
+      </Card>
 
       {order.is_paid && (
         <div
           role="status"
-          className="flex items-start gap-3 rounded-lg bg-emerald-500/10 border border-emerald-500/30 p-4 text-sm text-emerald-700 dark:text-emerald-400"
+          className="flex items-start gap-3 rounded-lg bg-success-soft border border-success/30 px-5 py-4 text-sm text-success"
         >
           <CheckCircle2 className="w-5 h-5 mt-0.5 flex-shrink-0" />
           <div>

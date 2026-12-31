@@ -279,7 +279,7 @@ export default function AdminOrdersQueue({
       />
 
       {/* Search & Brand / Product / Status / Sort Filters */}
-      <div className="bg-surface rounded-lg border border-border p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+      <div className="bg-surface rounded-lg border border-border p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
         <div
           className={showStatusFilter || showSortControl ? "" : "lg:col-span-2"}
         >
@@ -458,7 +458,7 @@ export default function AdminOrdersQueue({
                   <div className="flex items-center gap-2 text-xs text-muted">
                     <span>{formatDate(order.submitted_at)}</span>
                     {showExpiry && getExpiryLabel(order.expires_at) && (
-                      <span className="text-[11px] font-medium text-amber-600 dark:text-amber-400">
+                      <span className="text-[11px] font-medium text-warning">
                         · {getExpiryLabel(order.expires_at)}
                       </span>
                     )}
@@ -480,25 +480,25 @@ export default function AdminOrdersQueue({
             <table className="min-w-full divide-y divide-border">
               <thead className="bg-surface-2 sticky top-0 z-10">
                 <tr>
-                  <th className="px-4 py-3.5 text-left text-[12px] font-bold uppercase tracking-[0.04em] text-muted">
+                  <th className="px-5 py-3.5 text-left text-[11px] font-semibold uppercase tracking-[0.05em] text-muted">
                     ASIN
                   </th>
-                  <th className="px-4 py-3 text-left text-[12px] font-bold uppercase tracking-[0.04em] text-muted">
+                  <th className="px-5 py-4 text-left text-[12px] font-bold uppercase tracking-[0.04em] text-muted">
                     Brand / Product
                   </th>
-                  <th className="px-4 py-3 text-left text-[12px] font-bold uppercase tracking-[0.04em] text-muted">
+                  <th className="px-5 py-4 text-left text-[12px] font-bold uppercase tracking-[0.04em] text-muted">
                     Buyer / Profile
                   </th>
-                  <th className="px-4 py-3 text-right text-[12px] font-bold uppercase tracking-[0.04em] text-muted">
+                  <th className="px-5 py-4 text-right text-[12px] font-bold uppercase tracking-[0.04em] text-muted">
                     Amount
                   </th>
-                  <th className="px-4 py-3 text-left text-[12px] font-bold uppercase tracking-[0.04em] text-muted">
+                  <th className="px-5 py-4 text-left text-[12px] font-bold uppercase tracking-[0.04em] text-muted">
                     Status
                   </th>
-                  <th className="px-4 py-3 text-left text-[12px] font-bold uppercase tracking-[0.04em] text-muted">
+                  <th className="px-5 py-4 text-left text-[12px] font-bold uppercase tracking-[0.04em] text-muted">
                     Date Added
                   </th>
-                  <th className="px-4 py-3 text-right text-[12px] font-bold uppercase tracking-[0.04em] text-muted">
+                  <th className="px-5 py-4 text-right text-[12px] font-bold uppercase tracking-[0.04em] text-muted">
                     Actions
                   </th>
                 </tr>
@@ -507,12 +507,12 @@ export default function AdminOrdersQueue({
                 {filteredOrders.map((order) => (
                   <tr
                     key={order.id}
-                    className="h-14 hover:bg-surface-2 transition-colors"
+                    className="hover:bg-surface-2/60 transition-colors"
                   >
-                    <td className="px-4 py-3 whitespace-nowrap">
+                    <td className="px-5 py-4 whitespace-nowrap">
                       <AsinPill asin={order.asin} />
                     </td>
-                    <td className="px-4 py-3 text-sm">
+                    <td className="px-5 py-4 text-sm">
                       <p className="font-bold text-foreground">
                         {order.brand_name}
                       </p>
@@ -520,7 +520,7 @@ export default function AdminOrdersQueue({
                         {order.product_wanted_name}
                       </p>
                     </td>
-                    <td className="px-4 py-3 text-sm">
+                    <td className="px-5 py-4 text-sm">
                       <p className="font-medium text-foreground">
                         {order.profile_name}
                       </p>
@@ -530,23 +530,23 @@ export default function AdminOrdersQueue({
                         </p>
                       )}
                     </td>
-                    <td className="px-4 py-3 whitespace-nowrap text-right text-sm font-semibold font-mono tabular-nums text-foreground">
+                    <td className="px-5 py-4 whitespace-nowrap text-right text-sm font-semibold font-mono tabular-nums text-foreground">
                       {formatINR(order.order_amount)}
                     </td>
-                    <td className="px-4 py-3 whitespace-nowrap">
+                    <td className="px-5 py-4 whitespace-nowrap">
                       <div className="flex items-center gap-1.5">
                         {getStatusBadge(order)}
                       </div>
                     </td>
-                    <td className="px-4 py-3 whitespace-nowrap text-xs text-muted">
+                    <td className="px-5 py-4 whitespace-nowrap text-xs text-muted">
                       <p>{formatDate(order.submitted_at)}</p>
                       {showExpiry && getExpiryLabel(order.expires_at) && (
-                        <p className="text-[11px] font-medium text-amber-600 dark:text-amber-400 mt-0.5">
+                        <p className="text-[11px] font-medium text-warning mt-0.5">
                           {getExpiryLabel(order.expires_at)}
                         </p>
                       )}
                     </td>
-                    <td className="px-4 py-3 whitespace-nowrap text-right">
+                    <td className="px-5 py-4 whitespace-nowrap text-right">
                       <Button
                         variant="ghost"
                         size="sm"

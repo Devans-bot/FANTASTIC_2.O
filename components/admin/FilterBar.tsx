@@ -161,7 +161,7 @@ export default function FilterBar({
       />
 
       {/* Search & Filters */}
-      <div className="bg-surface rounded-lg border border-border p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+      <div className="bg-surface rounded-lg border border-border p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
         <div>
           <label
             htmlFor="filter-asin"
@@ -319,25 +319,25 @@ export default function FilterBar({
             <table className="min-w-full divide-y divide-border">
               <thead className="bg-surface-2 sticky top-0 z-10">
                 <tr>
-                  <th className="px-4 py-3.5 text-left text-[12px] font-bold uppercase tracking-[0.04em] text-muted">
+                  <th className="px-5 py-3.5 text-left text-[11px] font-semibold uppercase tracking-[0.05em] text-muted">
                     ASIN
                   </th>
-                  <th className="px-4 py-3.5 text-left text-[12px] font-bold uppercase tracking-[0.04em] text-muted">
+                  <th className="px-5 py-3.5 text-left text-[11px] font-semibold uppercase tracking-[0.05em] text-muted">
                     Brand
                   </th>
-                  <th className="px-4 py-3.5 text-left text-[12px] font-bold uppercase tracking-[0.04em] text-muted">
+                  <th className="px-5 py-3.5 text-left text-[11px] font-semibold uppercase tracking-[0.05em] text-muted">
                     Product
                   </th>
-                  <th className="px-4 py-3.5 text-left text-[12px] font-bold uppercase tracking-[0.04em] text-muted">
+                  <th className="px-5 py-3.5 text-left text-[11px] font-semibold uppercase tracking-[0.05em] text-muted">
                     Submissions
                   </th>
-                  <th className="px-4 py-3.5 text-left text-[12px] font-bold uppercase tracking-[0.04em] text-muted">
+                  <th className="px-5 py-3.5 text-left text-[11px] font-semibold uppercase tracking-[0.05em] text-muted">
                     Status
                   </th>
-                  <th className="px-4 py-3.5 text-left text-[12px] font-bold uppercase tracking-[0.04em] text-muted">
+                  <th className="px-5 py-3.5 text-left text-[11px] font-semibold uppercase tracking-[0.05em] text-muted">
                     Date Added
                   </th>
-                  <th className="px-4 py-3.5 w-8" aria-label="Details" />
+                  <th className="px-5 py-3.5 w-8" aria-label="Details" />
                 </tr>
               </thead>
               <tbody className="divide-y divide-border bg-surface">
@@ -363,24 +363,24 @@ export default function FilterBar({
                           setSelectedOrder(order);
                         }
                       }}
-                      className="h-14 hover:bg-surface-2 cursor-pointer transition-colors focus:outline-none focus-visible:bg-surface-2"
+                      className="hover:bg-surface-2/60 cursor-pointer transition-colors focus:outline-none focus-visible:bg-surface-2"
                     >
-                      <td className="px-4 py-3 whitespace-nowrap">
+                      <td className="px-5 py-4 whitespace-nowrap">
                         <AsinPill asin={order.asin} />
                       </td>
-                      <td className="px-4 py-3 whitespace-nowrap text-sm font-bold text-foreground">
+                      <td className="px-5 py-4 whitespace-nowrap text-sm font-semibold text-foreground">
                         {brandName}
                       </td>
-                      <td className="px-4 py-3 whitespace-nowrap text-sm text-muted">
+                      <td className="px-5 py-4 whitespace-nowrap text-sm text-muted">
                         {productName}
                       </td>
-                      <td className="px-4 py-3 whitespace-nowrap">
+                      <td className="px-5 py-4 whitespace-nowrap">
                         <ProgressBar
                           used={order.submission_count}
                           limit={order.submission_limit}
                         />
                       </td>
-                      <td className="px-4 py-3 whitespace-nowrap">
+                      <td className="px-5 py-4 whitespace-nowrap">
                         <div className="flex flex-wrap items-center gap-1.5">
                           {isHidden && (
                             <StatusBadge label="Hidden" variant="neutral" />
@@ -395,10 +395,10 @@ export default function FilterBar({
                           )}
                         </div>
                       </td>
-                      <td className="px-4 py-3 whitespace-nowrap text-xs text-muted">
+                      <td className="px-5 py-4 whitespace-nowrap text-xs text-muted">
                         {formatDate(order.created_at)}
                       </td>
-                      <td className="px-4 py-3 whitespace-nowrap text-right text-faint">
+                      <td className="px-5 py-4 whitespace-nowrap text-right text-faint">
                         <ChevronRight className="w-4 h-4 inline-block" />
                       </td>
                     </tr>

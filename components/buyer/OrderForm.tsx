@@ -6,6 +6,13 @@ import { AlertCircle, Lock, Send } from "lucide-react";
 import LimitReachedDialog from "@/components/buyer/LimitReachedDialog";
 import ScreenshotUpload from "@/components/buyer/ScreenshotUpload";
 import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
@@ -329,428 +336,495 @@ export default function OrderForm({
 
   return (
     <>
-      <div className="space-y-6">
-        {/* Stepper */}
-        <div
+      <div className="space-y-8">
+        {/* Clean Two-Step Indicator (no doubled numbering) */}
+        <ol
           aria-label="Order steps"
-          className="grid grid-cols-1 sm:grid-cols-2 gap-3"
+          className="grid grid-cols-1 sm:grid-cols-2 gap-4"
         >
-          <div className="rounded-lg border-2 border-accent bg-accent-soft px-4 py-3 flex items-center gap-3">
-            <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-accent text-accent-fg text-xs font-semibold font-mono flex-shrink-0">
-              01
+          <li className="rounded-lg border-2 border-accent bg-accent-soft/60 px-5 py-4 flex items-center gap-3.5">
+            <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-accent text-accent-fg text-xs font-semibold font-mono flex-shrink-0">
+              1
             </span>
-            <span className="text-sm font-semibold text-foreground">
-              01 Order Details
-            </span>
-          </div>
-          <div className="rounded-lg border border-border bg-surface-2 px-4 py-3 flex items-center gap-3 text-muted">
-            <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-border text-muted text-xs font-semibold font-mono flex-shrink-0">
-              02
-            </span>
-            <span className="text-sm font-medium inline-flex items-center gap-1.5">
-              <Lock className="w-3.5 h-3.5 flex-shrink-0" />
-              02 Post-delivery details (locked until approval)
-            </span>
-          </div>
-        </div>
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-foreground">
+                Order Details
+              </p>
+              <p className="text-xs text-muted">
+                Current step · Phase 1 submission
+              </p>
+            </div>
+          </li>
 
-        <form
-          onSubmit={handleSubmit}
-          className="bg-surface rounded-lg border border-border p-5 sm:p-6 space-y-6 pb-24 sm:pb-6"
-        >
+          <li className="rounded-lg border border-border bg-surface px-5 py-4 flex items-center gap-3.5 text-muted">
+            <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface-2 border border-border text-muted text-xs font-semibold font-mono flex-shrink-0">
+              2
+            </span>
+            <div className="min-w-0">
+              <p className="text-sm font-medium text-foreground/80 inline-flex items-center gap-1.5">
+                <Lock className="w-3.5 h-3.5 text-muted flex-shrink-0" />
+                Post-delivery Details
+              </p>
+              <p className="text-xs text-muted">
+                Unlocks after Phase 1 approval
+              </p>
+            </div>
+          </li>
+        </ol>
+
+        <form onSubmit={handleSubmit} className="space-y-8 pb-24 sm:pb-8">
           {submitError && (
             <div
               role="alert"
-              className="flex items-start gap-2 rounded-md bg-danger-soft border border-danger/30 px-4 py-3 text-sm text-danger"
+              className="flex items-start gap-2.5 rounded-lg bg-danger-soft border border-danger/30 px-5 py-4 text-sm text-danger"
             >
               <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
               <span>{submitError}</span>
             </div>
           )}
 
-          {/* Section 1: Profile Information */}
-          <section className="space-y-4">
-            <h2 className="text-[16px] font-semibold text-foreground border-b border-border pb-2">
-              Profile Information
-            </h2>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <FormField
-                id="profile-name"
-                label="Profile Name"
-                required
-                error={touched.profileName ? fieldErrors.profileName : null}
-              >
-                <Input
+          {/* Card 1: Profile */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Profile</CardTitle>
+              <CardDescription>
+                Your buyer profile and the brand for this order.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <FormField
                   id="profile-name"
-                  type="text"
+                  label="Profile Name"
                   required
-                  readOnly
-                  disabled
-                  value={profileName}
-                  leftIcon={<Lock className="w-3.5 h-3.5" />}
-                  className="bg-surface-2 text-muted cursor-not-allowed"
-                />
-                <p className="text-xs text-muted mt-1">
-                  Locked to your registered buyer name.
-                </p>
-              </FormField>
+                  error={touched.profileName ? fieldErrors.profileName : null}
+                >
+                  <Input
+                    id="profile-name"
+                    type="text"
+                    required
+                    readOnly
+                    disabled
+                    value={profileName}
+                    leftIcon={<Lock className="w-3.5 h-3.5" />}
+                    className="bg-surface-2 text-muted cursor-not-allowed"
+                  />
+                  <p className="text-xs text-muted mt-1.5">
+                    Locked to your registered buyer name.
+                  </p>
+                </FormField>
 
-              <FormField
-                id="brand-select"
-                label="Brand"
-                required
-                error={touched.brandId ? fieldErrors.brandId : null}
-              >
-                <Select
+                <FormField
                   id="brand-select"
+                  label="Brand"
                   required
-                  error={Boolean(touched.brandId && fieldErrors.brandId)}
-                  value={brandId}
-                  onBlur={() => markTouched("brandId")}
-                  onChange={(e) => handleBrandChange(e.target.value)}
+                  error={touched.brandId ? fieldErrors.brandId : null}
                 >
-                  <option value="">Select Brand...</option>
-                  {brands.map((brand) => (
-                    <option key={brand.id} value={brand.id}>
-                      {brand.name}
-                    </option>
-                  ))}
-                </Select>
-              </FormField>
-            </div>
-          </section>
-
-          {/* Section 2: Product Details */}
-          <section className="space-y-4">
-            <h2 className="text-[16px] font-semibold text-foreground border-b border-border pb-2">
-              Product Details
-            </h2>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <FormField
-                id="product-ordered"
-                label="Product Ordered"
-                required
-                error={
-                  touched.productOrderedId ? fieldErrors.productOrderedId : null
-                }
-              >
-                <Select
-                  id="product-ordered"
-                  required
-                  disabled={!brandId || loadingBrandData}
-                  error={Boolean(
-                    touched.productOrderedId && fieldErrors.productOrderedId
-                  )}
-                  value={productOrderedId}
-                  onBlur={() => markTouched("productOrderedId")}
-                  onChange={(e) => setProductOrderedId(e.target.value)}
-                >
-                  <option value="">
-                    {!brandId
-                      ? "Select a Brand first..."
-                      : loadingBrandData
-                      ? "Loading products..."
-                      : "Select Product Ordered..."}
-                  </option>
-                  {products.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.name}
-                    </option>
-                  ))}
-                </Select>
-              </FormField>
-
-              <FormField
-                id="product-wanted"
-                label="Product Wanted"
-                required
-                error={
-                  touched.productWantedId ? fieldErrors.productWantedId : null
-                }
-              >
-                <Select
-                  id="product-wanted"
-                  required
-                  disabled={!brandId || loadingBrandData}
-                  error={Boolean(
-                    touched.productWantedId && fieldErrors.productWantedId
-                  )}
-                  value={productWantedId}
-                  onBlur={() => markTouched("productWantedId")}
-                  onChange={(e) => handleProductWantedChange(e.target.value)}
-                >
-                  <option value="">
-                    {!brandId
-                      ? "Select a Brand first..."
-                      : loadingBrandData
-                      ? "Loading products..."
-                      : "Select Product Wanted..."}
-                  </option>
-                  {products.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.name}
-                    </option>
-                  ))}
-                </Select>
-              </FormField>
-
-              <FormField
-                id="asin-select"
-                label="ASIN"
-                required
-                error={touched.asinOrderId ? fieldErrors.asinOrderId : null}
-              >
-                <Select
-                  id="asin-select"
-                  required
-                  disabled={!brandId || loadingBrandData}
-                  error={Boolean(touched.asinOrderId && fieldErrors.asinOrderId)}
-                  value={asinOrderId}
-                  onBlur={() => markTouched("asinOrderId")}
-                  onChange={(e) => handleAsinChange(e.target.value)}
-                  className="font-mono"
-                >
-                  <option value="">
-                    {!brandId
-                      ? "Select a Brand first..."
-                      : loadingBrandData
-                      ? "Loading open ASINs..."
-                      : filteredAsins.length === 0
-                      ? "No open ASINs available"
-                      : "Select ASIN..."}
-                  </option>
-                  {filteredAsins.map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {a.asin}
-                      {a.products?.name ? ` — ${a.products.name}` : ""}
-                    </option>
-                  ))}
-                </Select>
-              </FormField>
-
-              <FormField
-                id="platform-select"
-                label="Platform"
-                required
-                error={touched.platformId ? fieldErrors.platformId : null}
-              >
-                <Select
-                  id="platform-select"
-                  required
-                  error={Boolean(touched.platformId && fieldErrors.platformId)}
-                  value={platformId}
-                  onBlur={() => markTouched("platformId")}
-                  onChange={(e) => setPlatformId(e.target.value)}
-                >
-                  <option value="">Select Platform...</option>
-                  {platforms.map((opt) => (
-                    <option key={opt.id} value={opt.id}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </Select>
-              </FormField>
-
-              <FormField
-                id="deal-type-select"
-                label="Deal Type"
-                required
-                error={touched.dealTypeId ? fieldErrors.dealTypeId : null}
-              >
-                <Select
-                  id="deal-type-select"
-                  required
-                  error={Boolean(touched.dealTypeId && fieldErrors.dealTypeId)}
-                  value={dealTypeId}
-                  onBlur={() => markTouched("dealTypeId")}
-                  onChange={(e) => setDealTypeId(e.target.value)}
-                >
-                  <option value="">Select Deal Type...</option>
-                  {dealTypes.map((opt) => (
-                    <option key={opt.id} value={opt.id}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </Select>
-              </FormField>
-
-              <FormField
-                id="deliverables-select"
-                label="Deliverables"
-                required
-                error={touched.deliverables ? fieldErrors.deliverables : null}
-              >
-                <Select
-                  id="deliverables-select"
-                  required
-                  error={Boolean(
-                    touched.deliverables && fieldErrors.deliverables
-                  )}
-                  value={deliverables}
-                  onBlur={() => markTouched("deliverables")}
-                  onChange={(e) => setDeliverables(e.target.value)}
-                >
-                  <option value="">Select Deliverables...</option>
-                  <option value="Review">Review</option>
-                  <option value="Rating">Rating</option>
-                  <option value="Only Order">Only Order</option>
-                </Select>
-              </FormField>
-
-              <FormField
-                id="order-amount"
-                label="Order Amount (₹)"
-                required
-                error={touched.orderAmount ? fieldErrors.orderAmount : null}
-              >
-                <Input
-                  id="order-amount"
-                  type="number"
-                  min={0}
-                  step="0.01"
-                  required
-                  error={Boolean(touched.orderAmount && fieldErrors.orderAmount)}
-                  value={orderAmount}
-                  onBlur={() => markTouched("orderAmount")}
-                  onChange={(e) => setOrderAmount(e.target.value)}
-                  placeholder="0.00"
-                  className="font-mono tabular-nums"
-                />
-              </FormField>
-            </div>
-          </section>
-
-          {/* Section 3: Order & Manager */}
-          <section className="space-y-4">
-            <h2 className="text-[16px] font-semibold text-foreground border-b border-border pb-2">
-              Order &amp; Manager
-            </h2>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <FormField
-                id="manager-select"
-                label="Manager"
-                required
-                error={touched.managerId ? fieldErrors.managerId : null}
-              >
-                <Select
-                  id="manager-select"
-                  required
-                  error={Boolean(touched.managerId && fieldErrors.managerId)}
-                  value={managerId}
-                  onBlur={() => markTouched("managerId")}
-                  onChange={(e) => setManagerId(e.target.value)}
-                >
-                  <option value="">Select Manager...</option>
-                  {managers.map((opt) => (
-                    <option key={opt.id} value={opt.id}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </Select>
-              </FormField>
-
-              <FormField
-                id="contact-number"
-                label="Contact Number"
-                required
-                error={touched.contactNumber ? fieldErrors.contactNumber : null}
-              >
-                <Input
-                  id="contact-number"
-                  type="tel"
-                  inputMode="numeric"
-                  required
-                  error={Boolean(
-                    touched.contactNumber && fieldErrors.contactNumber
-                  )}
-                  value={contactNumber}
-                  onBlur={() => markTouched("contactNumber")}
-                  onChange={(e) => setContactNumber(e.target.value)}
-                  placeholder="7 to 15 digits"
-                  className="font-mono"
-                />
-              </FormField>
-
-              <FormField
-                id="order-number"
-                label="Order ID"
-                required
-                error={touched.orderNumber ? fieldErrors.orderNumber : null}
-                className="sm:col-span-2"
-              >
-                <Input
-                  id="order-number"
-                  type="text"
-                  required
-                  error={Boolean(touched.orderNumber && fieldErrors.orderNumber)}
-                  value={orderNumber}
-                  onBlur={() => markTouched("orderNumber")}
-                  onChange={(e) => setOrderNumber(e.target.value)}
-                  placeholder="e.g. 404-1234567-8901234"
-                  className="font-mono"
-                />
-              </FormField>
-
-              <FormField
-                id="order-link"
-                label="Order Link"
-                required
-                error={touched.orderLink ? fieldErrors.orderLink : null}
-                className="sm:col-span-2"
-              >
-                <Input
-                  id="order-link"
-                  type="url"
-                  required
-                  error={Boolean(touched.orderLink && fieldErrors.orderLink)}
-                  value={orderLink}
-                  onBlur={() => markTouched("orderLink")}
-                  onChange={(e) => setOrderLink(e.target.value)}
-                  placeholder="https://..."
-                />
-              </FormField>
-
-              <div className="sm:col-span-2">
-                <ScreenshotUpload
-                  file={screenshotFile}
-                  disabled={submitting}
-                  onChange={(file) => {
-                    setScreenshotFile(file);
-                    markTouched("screenshotFile");
-                  }}
-                  error={
-                    touched.screenshotFile
-                      ? fieldErrors.screenshotFile
-                      : undefined
-                  }
-                />
+                  <Select
+                    id="brand-select"
+                    required
+                    error={Boolean(touched.brandId && fieldErrors.brandId)}
+                    value={brandId}
+                    onBlur={() => markTouched("brandId")}
+                    onChange={(e) => handleBrandChange(e.target.value)}
+                  >
+                    <option value="">Select Brand...</option>
+                    {brands.map((brand) => (
+                      <option key={brand.id} value={brand.id}>
+                        {brand.name}
+                      </option>
+                    ))}
+                  </Select>
+                  <p className="text-xs text-muted mt-1.5">
+                    Choose a brand first to load available products and ASINs.
+                  </p>
+                </FormField>
               </div>
-            </div>
-          </section>
+            </CardContent>
+          </Card>
 
-          {/* Sticky bottom action bar on mobile */}
-          <div className="fixed sm:static bottom-0 left-0 right-0 z-20 bg-surface/95 sm:bg-transparent backdrop-blur-md sm:backdrop-blur-none border-t border-border p-4 sm:p-0 sm:pt-4 flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
-            <Button
-              variant="secondary"
-              disabled={submitting}
-              onClick={() => router.push("/dashboard")}
-              className="w-full sm:w-auto"
-            >
-              Cancel
-            </Button>
-            <Button
-              type="submit"
-              variant="primary"
-              loading={submitting}
-              disabled={!isFormValid}
-              className="w-full sm:w-auto"
-            >
-              {!submitting && <Send className="w-4 h-4" />}
-              {submitting ? "Submitting..." : "Submit Order"}
-            </Button>
+          {/* Card 2: Product Details */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Product Details</CardTitle>
+              <CardDescription>
+                {!brandId
+                  ? "Select a Brand in the Profile section above to enable Product and ASIN fields."
+                  : "Specify the products, open ASIN, platform, deal type, deliverables, and order amount."}
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              {!brandId && (
+                <div className="rounded-md bg-surface-2/80 border border-border px-4 py-3 text-xs text-muted flex items-center gap-2">
+                  <Lock className="w-3.5 h-3.5 flex-shrink-0 text-faint" />
+                  <span>
+                    Product Ordered, Product Wanted, and ASIN are disabled until
+                    you select a Brand above.
+                  </span>
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <FormField
+                  id="product-ordered"
+                  label="Product Ordered"
+                  required
+                  error={
+                    touched.productOrderedId
+                      ? fieldErrors.productOrderedId
+                      : null
+                  }
+                >
+                  <Select
+                    id="product-ordered"
+                    required
+                    disabled={!brandId || loadingBrandData}
+                    error={Boolean(
+                      touched.productOrderedId && fieldErrors.productOrderedId
+                    )}
+                    value={productOrderedId}
+                    onBlur={() => markTouched("productOrderedId")}
+                    onChange={(e) => setProductOrderedId(e.target.value)}
+                  >
+                    <option value="">
+                      {!brandId
+                        ? "Select a Brand first..."
+                        : loadingBrandData
+                          ? "Loading products..."
+                          : "Select Product Ordered..."}
+                    </option>
+                    {products.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name}
+                      </option>
+                    ))}
+                  </Select>
+                </FormField>
+
+                <FormField
+                  id="product-wanted"
+                  label="Product Wanted"
+                  required
+                  error={
+                    touched.productWantedId ? fieldErrors.productWantedId : null
+                  }
+                >
+                  <Select
+                    id="product-wanted"
+                    required
+                    disabled={!brandId || loadingBrandData}
+                    error={Boolean(
+                      touched.productWantedId && fieldErrors.productWantedId
+                    )}
+                    value={productWantedId}
+                    onBlur={() => markTouched("productWantedId")}
+                    onChange={(e) => handleProductWantedChange(e.target.value)}
+                  >
+                    <option value="">
+                      {!brandId
+                        ? "Select a Brand first..."
+                        : loadingBrandData
+                          ? "Loading products..."
+                          : "Select Product Wanted..."}
+                    </option>
+                    {products.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name}
+                      </option>
+                    ))}
+                  </Select>
+                </FormField>
+
+                <FormField
+                  id="asin-select"
+                  label="ASIN"
+                  required
+                  error={touched.asinOrderId ? fieldErrors.asinOrderId : null}
+                >
+                  <Select
+                    id="asin-select"
+                    required
+                    disabled={!brandId || loadingBrandData}
+                    error={Boolean(
+                      touched.asinOrderId && fieldErrors.asinOrderId
+                    )}
+                    value={asinOrderId}
+                    onBlur={() => markTouched("asinOrderId")}
+                    onChange={(e) => handleAsinChange(e.target.value)}
+                    className="font-mono"
+                  >
+                    <option value="">
+                      {!brandId
+                        ? "Select a Brand first..."
+                        : loadingBrandData
+                          ? "Loading open ASINs..."
+                          : filteredAsins.length === 0
+                            ? "No open ASINs available"
+                            : "Select ASIN..."}
+                    </option>
+                    {filteredAsins.map((a) => (
+                      <option key={a.id} value={a.id}>
+                        {a.asin}
+                        {a.products?.name ? ` — ${a.products.name}` : ""}
+                      </option>
+                    ))}
+                  </Select>
+                </FormField>
+
+                <FormField
+                  id="platform-select"
+                  label="Platform"
+                  required
+                  error={touched.platformId ? fieldErrors.platformId : null}
+                >
+                  <Select
+                    id="platform-select"
+                    required
+                    error={Boolean(
+                      touched.platformId && fieldErrors.platformId
+                    )}
+                    value={platformId}
+                    onBlur={() => markTouched("platformId")}
+                    onChange={(e) => setPlatformId(e.target.value)}
+                  >
+                    <option value="">Select Platform...</option>
+                    {platforms.map((opt) => (
+                      <option key={opt.id} value={opt.id}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </Select>
+                </FormField>
+
+                <FormField
+                  id="deal-type-select"
+                  label="Deal Type"
+                  required
+                  error={touched.dealTypeId ? fieldErrors.dealTypeId : null}
+                >
+                  <Select
+                    id="deal-type-select"
+                    required
+                    error={Boolean(
+                      touched.dealTypeId && fieldErrors.dealTypeId
+                    )}
+                    value={dealTypeId}
+                    onBlur={() => markTouched("dealTypeId")}
+                    onChange={(e) => setDealTypeId(e.target.value)}
+                  >
+                    <option value="">Select Deal Type...</option>
+                    {dealTypes.map((opt) => (
+                      <option key={opt.id} value={opt.id}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </Select>
+                </FormField>
+
+                <FormField
+                  id="deliverables-select"
+                  label="Deliverables"
+                  required
+                  error={touched.deliverables ? fieldErrors.deliverables : null}
+                >
+                  <Select
+                    id="deliverables-select"
+                    required
+                    error={Boolean(
+                      touched.deliverables && fieldErrors.deliverables
+                    )}
+                    value={deliverables}
+                    onBlur={() => markTouched("deliverables")}
+                    onChange={(e) => setDeliverables(e.target.value)}
+                  >
+                    <option value="">Select Deliverables...</option>
+                    <option value="Review">Review</option>
+                    <option value="Rating">Rating</option>
+                    <option value="Only Order">Only Order</option>
+                  </Select>
+                </FormField>
+
+                <FormField
+                  id="order-amount"
+                  label="Order Amount (₹)"
+                  required
+                  error={touched.orderAmount ? fieldErrors.orderAmount : null}
+                >
+                  <Input
+                    id="order-amount"
+                    type="number"
+                    min={0}
+                    step="0.01"
+                    required
+                    error={Boolean(
+                      touched.orderAmount && fieldErrors.orderAmount
+                    )}
+                    value={orderAmount}
+                    onBlur={() => markTouched("orderAmount")}
+                    onChange={(e) => setOrderAmount(e.target.value)}
+                    placeholder="0.00"
+                    className="font-mono tabular-nums"
+                  />
+                </FormField>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Card 3: Order & Manager */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Order &amp; Manager</CardTitle>
+              <CardDescription>
+                Manager assignment, contact number, marketplace Order ID, and
+                order link.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <FormField
+                  id="manager-select"
+                  label="Manager"
+                  required
+                  error={touched.managerId ? fieldErrors.managerId : null}
+                >
+                  <Select
+                    id="manager-select"
+                    required
+                    error={Boolean(touched.managerId && fieldErrors.managerId)}
+                    value={managerId}
+                    onBlur={() => markTouched("managerId")}
+                    onChange={(e) => setManagerId(e.target.value)}
+                  >
+                    <option value="">Select Manager...</option>
+                    {managers.map((opt) => (
+                      <option key={opt.id} value={opt.id}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </Select>
+                </FormField>
+
+                <FormField
+                  id="contact-number"
+                  label="Contact Number"
+                  required
+                  error={
+                    touched.contactNumber ? fieldErrors.contactNumber : null
+                  }
+                >
+                  <Input
+                    id="contact-number"
+                    type="tel"
+                    inputMode="numeric"
+                    required
+                    error={Boolean(
+                      touched.contactNumber && fieldErrors.contactNumber
+                    )}
+                    value={contactNumber}
+                    onBlur={() => markTouched("contactNumber")}
+                    onChange={(e) => setContactNumber(e.target.value)}
+                    placeholder="7 to 15 digits"
+                    className="font-mono"
+                  />
+                </FormField>
+
+                <FormField
+                  id="order-number"
+                  label="Order ID"
+                  required
+                  error={touched.orderNumber ? fieldErrors.orderNumber : null}
+                  className="md:col-span-2"
+                >
+                  <Input
+                    id="order-number"
+                    type="text"
+                    required
+                    error={Boolean(
+                      touched.orderNumber && fieldErrors.orderNumber
+                    )}
+                    value={orderNumber}
+                    onBlur={() => markTouched("orderNumber")}
+                    onChange={(e) => setOrderNumber(e.target.value)}
+                    placeholder="e.g. 404-1234567-8901234"
+                    className="font-mono"
+                  />
+                </FormField>
+
+                <FormField
+                  id="order-link"
+                  label="Order Link"
+                  required
+                  error={touched.orderLink ? fieldErrors.orderLink : null}
+                  className="md:col-span-2"
+                >
+                  <Input
+                    id="order-link"
+                    type="url"
+                    required
+                    error={Boolean(touched.orderLink && fieldErrors.orderLink)}
+                    value={orderLink}
+                    onBlur={() => markTouched("orderLink")}
+                    onChange={(e) => setOrderLink(e.target.value)}
+                    placeholder="https://..."
+                  />
+                </FormField>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Card 4: Screenshot Upload */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Screenshot Upload</CardTitle>
+              <CardDescription>
+                Upload a clear screenshot showing the Order ID (JPEG, PNG, or
+                WEBP up to 5 MB).
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ScreenshotUpload
+                file={screenshotFile}
+                disabled={submitting}
+                onChange={(file) => {
+                  setScreenshotFile(file);
+                  markTouched("screenshotFile");
+                }}
+                error={
+                  touched.screenshotFile
+                    ? fieldErrors.screenshotFile
+                    : undefined
+                }
+              />
+            </CardContent>
+          </Card>
+
+          {/* Sticky Cancel / Submit Action Bar */}
+          <div className="fixed sm:sticky bottom-0 sm:bottom-4 left-0 right-0 z-20 bg-surface/95 backdrop-blur-md border-t sm:border border-border sm:rounded-lg shadow-sm px-4 py-3.5 sm:px-6 sm:py-4 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3">
+            <p className="hidden sm:block text-xs text-muted">
+              {isFormValid
+                ? "All required fields completed. Ready to submit."
+                : "Complete all required fields (*) to enable submission."}
+            </p>
+            <div className="flex flex-col-reverse sm:flex-row sm:items-center gap-3 w-full sm:w-auto">
+              <Button
+                variant="secondary"
+                disabled={submitting}
+                onClick={() => router.push("/dashboard")}
+                className="w-full sm:w-auto"
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                variant="primary"
+                loading={submitting}
+                disabled={!isFormValid}
+                className="w-full sm:w-auto"
+              >
+                {!submitting && <Send className="w-4 h-4" />}
+                {submitting ? "Submitting..." : "Submit Order"}
+              </Button>
+            </div>
           </div>
         </form>
       </div>

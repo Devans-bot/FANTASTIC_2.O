@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import AdminRealtimeSync from "@/components/admin/orders/AdminRealtimeSync";
 import AppHeader from "@/components/layout/AppHeader";
-import TabNav, { type TabItem } from "@/components/layout/TabNav";
+import type { TabItem } from "@/components/layout/TabNav";
 import { fetchPendingReviewCount } from "@/lib/queries/admin";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getAuthContext } from "@/lib/supabase/auth";
@@ -98,10 +98,12 @@ export default async function EmployeeLayout({
         userDisplay={auth.userDisplay}
         userEmail={auth.email}
         roleLabel="Employee"
+        tabs={employeeTabs}
+        hideThemeToggle
+        iconOnlySettings
       />
-      <TabNav tabs={employeeTabs} />
       <AdminRealtimeSync />
-      <main className="flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-6 py-4 sm:py-6">
+      <main className="flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-6 py-8 sm:py-10">
         {children}
       </main>
     </div>
