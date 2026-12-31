@@ -167,7 +167,8 @@ export async function getMyOrder(
     "id, buyer_id, profile_name, order_amount, contact_number, order_link, order_id_screenshot_path, status, submitted_at, approved_at, completed_at, asin_orders(asin), brands(name), product_ordered:products!product_ordered_id(name), product_wanted:products!product_wanted_id(name), platform:form_options!platform_id(label), deal_type:form_options!deal_type_id(label), manager:form_options!manager_id(label)";
   const phase2Columns =
     "delivered_screenshot_path, live_review_screenshot_path, live_review_link, seller_feedback_screenshot_path, phase2_submitted_at";
-  const rejectionColumns = "rejected_phase, rejected_at, rejection_note";
+  const rejectionColumns =
+    "rejected_phase, rejected_at, rejection_note, deliverables";
 
   let { data, error } = await supabase
     .from("orders")
@@ -261,6 +262,7 @@ export async function getMyOrder(
       product_wanted_name: row.product_wanted?.name ?? "—",
       platform_label: row.platform?.label ?? "—",
       deal_type_label: row.deal_type?.label ?? "—",
+      deliverables: row.deliverables ?? null,
       manager_label: row.manager?.label ?? "—",
     },
     error: null,

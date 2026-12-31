@@ -429,6 +429,12 @@ export default function ReadOnlyOrderView({
                 </dd>
               </div>
               <div>
+                <dt className="text-muted">Deliverables</dt>
+                <dd className="mt-0.5 font-medium text-foreground">
+                  {order.deliverables || "—"}
+                </dd>
+              </div>
+              <div>
                 <dt className="text-muted">Order Amount</dt>
                 <dd className="mt-0.5 font-semibold font-mono tabular-nums text-foreground">
                   {formatINR(order.order_amount)}

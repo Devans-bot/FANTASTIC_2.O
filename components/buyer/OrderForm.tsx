@@ -48,6 +48,7 @@ export default function OrderForm({
   const [asinOrderId, setAsinOrderId] = useState("");
   const [platformId, setPlatformId] = useState("");
   const [dealTypeId, setDealTypeId] = useState("");
+  const [deliverables, setDeliverables] = useState("");
   const [orderAmount, setOrderAmount] = useState("");
   const [managerId, setManagerId] = useState("");
   const [contactNumber, setContactNumber] = useState("");
@@ -162,6 +163,9 @@ export default function OrderForm({
     if (!dealTypeId) {
       errs.dealTypeId = "Deal Type is required.";
     }
+    if (!deliverables) {
+      errs.deliverables = "Deliverables is required.";
+    }
 
     const parsedAmount = Number(orderAmount);
     if (
@@ -199,6 +203,7 @@ export default function OrderForm({
     openAsins,
     platformId,
     dealTypeId,
+    deliverables,
     orderAmount,
     managerId,
     contactNumber,
@@ -257,6 +262,12 @@ export default function OrderForm({
     }
 
     if (result.ok) {
+      await fetch(`/api/orders/${result.order_id}/deliverables`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ deliverables }),
+      }).catch(() => {});
+
       const selectedAsin = openAsins.find((a) => a.id === asinOrderId);
       const selectedBrand = brands.find((b) => b.id === brandId);
       const selectedWanted = products.find((p) => p.id === productWantedId);
@@ -551,6 +562,29 @@ export default function OrderForm({
                       {opt.label}
                     </option>
                   ))}
+                </Select>
+              </FormField>
+
+              <FormField
+                id="deliverables-select"
+                label="Deliverables"
+                required
+                error={touched.deliverables ? fieldErrors.deliverables : null}
+              >
+                <Select
+                  id="deliverables-select"
+                  required
+                  error={Boolean(
+                    touched.deliverables && fieldErrors.deliverables
+                  )}
+                  value={deliverables}
+                  onBlur={() => markTouched("deliverables")}
+                  onChange={(e) => setDeliverables(e.target.value)}
+                >
+                  <option value="">Select Deliverables...</option>
+                  <option value="Review">Review</option>
+                  <option value="Rating">Rating</option>
+                  <option value="Only Order">Only Order</option>
                 </Select>
               </FormField>
 

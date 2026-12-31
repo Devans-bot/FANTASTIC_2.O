@@ -357,6 +357,12 @@ export default function OrderReviewModal({
                   </dd>
                 </div>
                 <div>
+                  <dt className="text-xs text-muted">Deliverables</dt>
+                  <dd className="font-medium text-foreground mt-0.5">
+                    {order.deliverables || "—"}
+                  </dd>
+                </div>
+                <div>
                   <dt className="text-xs text-muted">Order Amount</dt>
                   <dd className="font-semibold font-mono tabular-nums text-foreground mt-0.5">
                     {formatINR(order.order_amount)}

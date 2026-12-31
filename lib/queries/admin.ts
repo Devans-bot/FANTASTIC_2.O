@@ -383,7 +383,7 @@ export async function fetchAdminOrders(
   const phase2Columns =
     "delivered_screenshot_path, live_review_screenshot_path, live_review_link, seller_feedback_screenshot_path, phase2_submitted_at";
   const paidExpiryColumns =
-    "is_paid, paid_at, expires_at, rejected_phase, rejected_at, rejection_note";
+    "is_paid, paid_at, expires_at, rejected_phase, rejected_at, rejection_note, deliverables";
 
   let query = supabase
     .from("orders")
@@ -530,6 +530,7 @@ export async function fetchAdminOrders(
       product_wanted_name: row.product_wanted?.name ?? "—",
       platform_label: row.platform?.label ?? "—",
       deal_type_label: row.deal_type?.label ?? "—",
+      deliverables: row.deliverables ?? null,
       manager_label: row.manager?.label ?? "—",
     };
   });
@@ -548,7 +549,7 @@ export async function fetchOrdersByAsinOrderId(
   const phase2Columns =
     "delivered_screenshot_path, live_review_screenshot_path, live_review_link, seller_feedback_screenshot_path, phase2_submitted_at";
   const paidExpiryColumns =
-    "is_paid, paid_at, expires_at, rejected_phase, rejected_at, rejection_note";
+    "is_paid, paid_at, expires_at, rejected_phase, rejected_at, rejection_note, deliverables";
 
   let { data, error } = await supabase
     .from("orders")
@@ -644,6 +645,7 @@ export async function fetchOrdersByAsinOrderId(
       product_wanted_name: row.product_wanted?.name ?? "—",
       platform_label: row.platform?.label ?? "—",
       deal_type_label: row.deal_type?.label ?? "—",
+      deliverables: row.deliverables ?? null,
       manager_label: row.manager?.label ?? "—",
     };
   });
@@ -1143,7 +1145,7 @@ export async function fetchOrdersByManagerId(
   const phase2Columns =
     "delivered_screenshot_path, live_review_screenshot_path, live_review_link, seller_feedback_screenshot_path, phase2_submitted_at";
   const paidExpiryColumns =
-    "is_paid, paid_at, expires_at, rejected_phase, rejected_at, rejection_note";
+    "is_paid, paid_at, expires_at, rejected_phase, rejected_at, rejection_note, deliverables";
 
   let { data, error } = await supabase
     .from("orders")
@@ -1229,6 +1231,7 @@ export async function fetchOrdersByManagerId(
       product_wanted_name: row.product_wanted?.name ?? "—",
       platform_label: row.platform?.label ?? "—",
       deal_type_label: row.deal_type?.label ?? "—",
+      deliverables: row.deliverables ?? null,
       manager_label: row.manager?.label ?? "—",
     };
   });

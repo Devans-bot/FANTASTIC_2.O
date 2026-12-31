@@ -133,6 +133,7 @@ export interface Order {
   product_wanted_id: string;
   platform_id: string;
   deal_type_id: string;
+  deliverables?: string | null;
   manager_id: string;
   profile_name: string;
   order_amount: number;
@@ -215,6 +216,7 @@ export interface BuyerOrderDetail {
   product_wanted_name: string;
   platform_label: string;
   deal_type_label: string;
+  deliverables?: string | null;
   manager_label: string;
 }
 
@@ -260,5 +262,6 @@ export interface AdminOrderItem {
   product_wanted_name: string;
   platform_label: string;
   deal_type_label: string;
+  deliverables?: string | null;
   manager_label: string;
 }
