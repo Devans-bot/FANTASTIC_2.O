@@ -1,17 +1,18 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AlertCircle, ArrowLeft } from "lucide-react";
+import { AlertCircle, ArrowLeft, CheckCircle2 } from "lucide-react";
 import ReadOnlyOrderView from "@/components/buyer/ReadOnlyOrderView";
 import StatusBadge from "@/components/common/StatusBadge";
 import { AsinPill } from "@/components/ui/data-table";
+import { formatDate } from "@/lib/format";
 import { getMyOrder } from "@/lib/queries/buyer";
 import { createClient } from "@/lib/supabase/server";
 import type { OrderStatus } from "@/types/db";
 
 export const dynamic = "force-dynamic";
 
-function getStatusVariant(status: OrderStatus) {
-  if (status === "completed") return "success" as const;
+function getStatusVariant(status: OrderStatus, isPaid?: boolean) {
+  if (isPaid || status === "completed") return "success" as const;
   if (status === "approved") return "info" as const;
   if (status === "rejected") return "destructive" as const;
   return "warning" as const;
@@ -19,8 +20,10 @@ function getStatusVariant(status: OrderStatus) {
 
 function getStatusLabel(
   status: OrderStatus,
-  rejectedPhase?: 1 | 2 | null
+  rejectedPhase?: 1 | 2 | null,
+  isPaid?: boolean
 ) {
+  if (isPaid) return "Paid";
   if (status === "approved") return "Approved Phase 1";
   if (status === "completed") return "Completed";
   if (status === "rejected") {
@@ -94,10 +97,27 @@ export default async function BuyerOrderDetailPage({
         </div>
 
         <StatusBadge
-          label={getStatusLabel(order.status, order.rejected_phase)}
-          variant={getStatusVariant(order.status)}
+          label={getStatusLabel(order.status, order.rejected_phase, order.is_paid)}
+          variant={getStatusVariant(order.status, order.is_paid)}
         />
       </div>
+
+      {order.is_paid && (
+        <div
+          role="status"
+          className="flex items-start gap-3 rounded-lg bg-emerald-500/10 border border-emerald-500/30 p-4 text-sm text-emerald-700 dark:text-emerald-400"
+        >
+          <CheckCircle2 className="w-5 h-5 mt-0.5 flex-shrink-0" />
+          <div>
+            <p className="font-semibold">Payment Completed — Marked as Paid</p>
+            {order.paid_at && (
+              <p className="text-xs opacity-90 mt-0.5">
+                Paid on {formatDate(order.paid_at)}
+              </p>
+            )}
+          </div>
+        </div>
+      )}
 
       {order.status === "rejected" && (
         <div

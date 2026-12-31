@@ -21,6 +21,11 @@ const BUYER_TABS = [
     emptyTitle: "No completed orders yet",
   },
   {
+    key: "paid",
+    label: "Paid",
+    emptyTitle: "No paid orders yet",
+  },
+  {
     key: "rejected",
     label: "Rejected",
     emptyTitle: "No rejected orders",
@@ -57,13 +62,18 @@ export default function OrderTabs({ orders }: OrderTabsProps) {
       all: orders.length,
       pending: orders.filter((o) => o.status === "pending").length,
       approved: orders.filter((o) => o.status === "approved").length,
-      completed: orders.filter((o) => o.status === "completed").length,
+      completed: orders.filter((o) => o.status === "completed" && !o.is_paid)
+        .length,
+      paid: orders.filter((o) => Boolean(o.is_paid)).length,
       rejected: orders.filter((o) => o.status === "rejected").length,
     };
   }, [orders]);
 
   const filteredOrders = useMemo(() => {
     if (activeTab === "all") return orders;
+    if (activeTab === "paid") return orders.filter((o) => Boolean(o.is_paid));
+    if (activeTab === "completed")
+      return orders.filter((o) => o.status === "completed" && !o.is_paid);
     return orders.filter((o) => o.status === activeTab);
   }, [orders, activeTab]);
 

@@ -9,14 +9,15 @@ interface OrderCardProps {
   order: BuyerOrderSummary;
 }
 
-function getStatusVariant(status: OrderStatus) {
-  if (status === "completed") return "success" as const;
-  if (status === "approved") return "info" as const;
-  if (status === "rejected") return "destructive" as const;
+function getStatusVariant(order: BuyerOrderSummary) {
+  if (order.is_paid || order.status === "completed") return "success" as const;
+  if (order.status === "approved") return "info" as const;
+  if (order.status === "rejected") return "destructive" as const;
   return "warning" as const;
 }
 
 function getStatusLabel(order: BuyerOrderSummary) {
+  if (order.is_paid) return "Paid";
   if (order.status === "approved") return "Approved Phase 1";
   if (order.status === "completed") return "Completed";
   if (order.status === "rejected") {
@@ -44,7 +45,7 @@ export default function OrderCard({ order }: OrderCardProps) {
         </div>
         <StatusBadge
           label={getStatusLabel(order)}
-          variant={getStatusVariant(order.status)}
+          variant={getStatusVariant(order)}
         />
       </div>
 

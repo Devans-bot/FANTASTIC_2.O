@@ -102,7 +102,7 @@ export async function getMyOrders(
   let { data, error } = await supabase
     .from("orders")
     .select(
-      `${baseColumns}, phase2_submitted_at, rejected_phase, rejected_at, rejection_note`
+      `${baseColumns}, phase2_submitted_at, rejected_phase, rejected_at, rejection_note, is_paid, paid_at`
     )
     .order("submitted_at", { ascending: false });
 
@@ -143,6 +143,8 @@ export async function getMyOrders(
         : null,
     rejected_at: row.rejected_at ?? null,
     rejection_note: row.rejection_note ?? null,
+    is_paid: Boolean(row.is_paid),
+    paid_at: row.paid_at ?? null,
     asin: row.asin_orders?.asin ?? "—",
     brand_name: row.brands?.name ?? "—",
     product_wanted_name: row.product_wanted?.name ?? "—",
@@ -168,7 +170,7 @@ export async function getMyOrder(
   const phase2Columns =
     "delivered_screenshot_path, live_review_screenshot_path, live_review_link, seller_feedback_screenshot_path, phase2_submitted_at";
   const rejectionColumns =
-    "rejected_phase, rejected_at, rejection_note, deliverables";
+    "rejected_phase, rejected_at, rejection_note, deliverables, is_paid, paid_at";
 
   let { data, error } = await supabase
     .from("orders")
@@ -256,6 +258,8 @@ export async function getMyOrder(
           : null,
       rejected_at: row.rejected_at ?? null,
       rejection_note: row.rejection_note ?? null,
+      is_paid: Boolean(row.is_paid),
+      paid_at: row.paid_at ?? null,
       asin: row.asin_orders?.asin ?? "—",
       brand_name: row.brands?.name ?? "—",
       product_ordered_name: row.product_ordered?.name ?? "—",

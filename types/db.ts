@@ -181,6 +181,8 @@ export interface BuyerOrderSummary {
   rejected_phase?: 1 | 2 | null;
   rejected_at?: string | null;
   rejection_note?: string | null;
+  is_paid?: boolean;
+  paid_at?: string | null;
   asin: string;
   brand_name: string;
   product_wanted_name: string;
@@ -210,6 +212,8 @@ export interface BuyerOrderDetail {
   rejected_phase?: 1 | 2 | null;
   rejected_at?: string | null;
   rejection_note?: string | null;
+  is_paid?: boolean;
+  paid_at?: string | null;
   asin: string;
   brand_name: string;
   product_ordered_name: string;
